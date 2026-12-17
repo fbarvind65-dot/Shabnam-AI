@@ -146,10 +146,6 @@ function addMessage(text, role, save = true) {
 }
 history.forEach((item) => addMessage(item.text, item.role, false));
 
-function setTyping(isTyping) {
-  $("stageCaption").textContent = isTyping ? "Shabnam soch rahi hai…" : "Ready to chat";
-  $("voiceStatus").textContent = isTyping ? "AI se jawab aa raha hai…" : "Voice input ke liye mic dabao.";
-}
 function setMood(mood, caption) {
   moodText.textContent = caption;
   stageCaption.textContent = mood + " mood";
@@ -173,13 +169,12 @@ async function sendMessage(text) {
   input.disabled = true;
   $("micButton").disabled = true;
   setMood("Listening", "Tumhari baat sun rahi hoon.");
-  setTyping(true);
-
-  const conversation = history
-    .slice(-13)
-    .map((item) => ({ role: item.role, content: item.text }))
-    .filter((item) => item.role === "user" || item.role === "assistant");
-
+  stageCaption.textContent = "Shabnam soch rahi hai…";
+  $("voiceStatus").textContent = "AI se jawab aa raha hai…";
+  const conversation = history.slice(-13).map((item) => ({
+    role: item.role,
+    content: item.text
+  })).filter((item) => item.role === "user" || item.role === "assistant");
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -203,36 +198,7 @@ async function sendMessage(text) {
     input.disabled = false;
     $("micButton").disabled = !recognition;
     input.focus();
-    if (!("speechSynthesis" in window)) stageCaption.textContent = "Ready to chat";
   }
-}
-function setMood(mood, caption) {
-  moodText.textContent = caption;
-  stageCaption.textContent = mood + " mood";
-}
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "hi-IN";
-  utterance.rate = 0.96;
-  utterance.pitch = 1.03;
-  utterance.onstart = () => { stageCaption.textContent = "Shabnam bol rahi hai…"; };
-  utterance.onend = () => { stageCaption.textContent = "Ready to chat"; };
-  window.speechSynthesis.speak(utterance);
-}
-function sendMessage(text) {
-  const clean = text.trim();
-  if (!clean) return;
-  addMessage(clean, "user");
-  input.value = "";
-  setMood("Listening", "Tumhari baat sun rahi hoon.");
-  const reply = localReply(clean);
-  window.setTimeout(() => {
-    addMessage(reply, "assistant");
-    setMood("Friendly", "Yahin hoon, baat karte hain.");
-    speak(reply);
-  }, 350);
 }
 $("chatForm").addEventListener("submit", (event) => {
   event.preventDefault();
