@@ -45,7 +45,7 @@ module.exports = async function handler(req, res) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-5.5",
+        model: process.env.OPENAI_MODEL || "gpt-6-luna",
         instructions: SYSTEM_PROMPT,
         input: safeMessages,
         max_output_tokens: 900
@@ -66,7 +66,7 @@ module.exports = async function handler(req, res) {
           .flatMap((item) => item.content)
           .filter((part) => part && part.type === "output_text" && typeof part.text === "string")
           .map((part) => part.text)
-          .join("\\n")
+          .join("\n")
           .trim()
       : "";
     if (!answer) {
