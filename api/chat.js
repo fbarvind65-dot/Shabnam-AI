@@ -60,7 +60,15 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const answer = typeof data.output_text === "string" ? data.output_text.trim() : "";
+    const answer = Array.isArray(data.output)
+      ? data.output
+          .filter((item) => item && item.type === "message" && Array.isArray(item.content))
+          .flatMap((item) => item.content)
+          .filter((part) => part && part.type === "output_text" && typeof part.text === "string")
+          .map((part) => part.text)
+          .join("\\n")
+          .trim()
+      : "";
     if (!answer) {
       return res.status(502).json({ error: "AI ne khaali jawab diya. Dobara try karo." });
     }
