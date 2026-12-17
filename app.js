@@ -146,15 +146,65 @@ function addMessage(text, role, save = true) {
 }
 history.forEach((item) => addMessage(item.text, item.role, false));
 
-function localReply(message) {
-  const m = message.toLowerCase();
-  if (/namaste|hello|hi|hey|हेलो|नमस्ते/.test(m)) return "Namaste! 😊 Batao, aaj kya karna hai?";
-  if (/naam|name|कौन हो/.test(m)) return "Mera naam Shabnam hai. Main tumhari personal assistant ka early version hoon.";
-  if (/code|coding|github|website|ऐप|app|program/.test(m)) return "Main coding project ko plan karne aur code likhne mein madad ke liye taiyar hoon. Abhi mera live AI coding engine connect nahi hua hai; iske liye secure backend aur AI API connection banana hoga.";
-  if (/udaas|sad|दुख|परेशान/.test(m)) { setMood("Caring", "Main sun rahi hoon. Aaram se batao kya hua."); return "Mujhe afsos hai ki tum pareshan ho. Agar tum batana chaho, main dhyan se sunungi."; }
-  if (/khush|happy|हँस|हंसी/.test(m)) { setMood("Happy", "Tumhari khushi achhi baat hai!"); return "Wah, ye sunkar achha laga! 😊"; }
-  if (/help|madad|मदद/.test(m)) return "Main abhi chat, voice input, 3D avatar aur browser mein chat history sambhal sakti hoon. Real AI answers aur coding ke liye backend connect karna baaki hai.";
-  return "Maine tumhara message padha. Abhi main basic local mode mein hoon, isliye har sawal ka intelligent jawab nahi de sakti. Shabnam ko real AI banane ke liye agle step mein secure AI backend connect karenge.";
+function setTyping(isTyping) {
+  $("stageCaption").textContent = isTyping ? "Shabnam soch rahi hai…" : "Ready to chat";
+  $("voiceStatus").textContent = isTyping ? "AI se jawab aa raha hai…" : "Voice input ke liye mic dabao.";
+}
+function setMood(mood, caption) {
+  moodText.textContent = caption;
+  stageCaption.textContent = mood + " mood";
+}
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "hi-IN";
+  utterance.rate = 0.96;
+  utterance.pitch = 1.03;
+  utterance.onstart = () => { stageCaption.textContent = "Shabnam bol rahi hai…"; };
+  utterance.onend = () => { stageCaption.textContent = "Ready to chat"; };
+  window.speechSynthesis.speak(utterance);
+}
+async function sendMessage(text) {
+  const clean = text.trim();
+  if (!clean) return;
+  addMessage(clean, "user");
+  input.value = "";
+  input.disabled = true;
+  $("micButton").disabled = true;
+  setMood("Listening", "Tumhari baat sun rahi hoon.");
+  setTyping(true);
+
+  const conversation = history
+    .slice(-13)
+    .map((item) => ({ role: item.role, content: item.text }))
+    .filter((item) => item.role === "user" || item.role === "assistant");
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: conversation })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "AI server se jawab nahi mila.");
+    if (typeof data.reply !== "string" || !data.reply.trim()) {
+      throw new Error("AI ka jawab khaali aaya. Dobara try karo.");
+    }
+    addMessage(data.reply.trim(), "assistant");
+    setMood("Friendly", "Yahin hoon, baat karte hain.");
+    speak(data.reply.trim());
+  } catch (error) {
+    const message = error && error.message ? error.message : "Connection error.";
+    addMessage("Abhi AI connect nahi ho paayi: " + message, "assistant");
+    setMood("Waiting", "AI connection ka intezar hai.");
+    $("voiceStatus").textContent = "AI backend ko Vercel par deploy aur configure karna baaki hai.";
+  } finally {
+    input.disabled = false;
+    $("micButton").disabled = !recognition;
+    input.focus();
+    if (!("speechSynthesis" in window)) stageCaption.textContent = "Ready to chat";
+  }
 }
 function setMood(mood, caption) {
   moodText.textContent = caption;
