@@ -47,7 +47,7 @@ function init3D() {
   clock = new THREE.Clock();
   resize();
   window.addEventListener("resize", resize);
-  new GLTFLoader().load("./public/models/realistic-woman.glb", (gltf) => {
+  new GLTFLoader().load("/models/realistic-woman.glb", (gltf) => {
     avatar = gltf.scene;
     const box = new THREE.Box3().setFromObject(avatar);
     const size = box.getSize(new THREE.Vector3());
