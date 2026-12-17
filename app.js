@@ -1,0 +1,227 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("avatarCanvas");
+const stage = $("avatarStage");
+const loadingState = $("loadingState");
+const avatarError = $("avatarError");
+const connectionLabel = $("connectionLabel");
+const moodText = $("moodText");
+const stageCaption = $("stageCaption");
+
+let scene, camera, renderer, controls, avatar, mixer, clock;
+let autoRotate = true;
+
+function init3D() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x111d30);
+  camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  camera.position.set(0, 1.35, 4.7);
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  scene.add(new THREE.HemisphereLight(0xe1edff, 0x344054, 2.0));
+  const key = new THREE.DirectionalLight(0xffe8d5, 2.4);
+  key.position.set(3, 5, 4);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0x8bb8ff, 1.25);
+  fill.position.set(-4, 2, -3);
+  scene.add(fill);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.7, 64), new THREE.MeshStandardMaterial({color:0x1b2b42, roughness:.85}));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.02;
+  scene.add(floor);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = .07;
+  controls.enablePan = false;
+  controls.minDistance = 2.2;
+  controls.maxDistance = 7;
+  controls.target.set(0, 1, 0);
+  controls.autoRotate = autoRotate;
+  controls.autoRotateSpeed = 1.0;
+  clock = new THREE.Clock();
+  resize();
+  window.addEventListener("resize", resize);
+  new GLTFLoader().load("./public/models/realistic-woman.glb", (gltf) => {
+    avatar = gltf.scene;
+    const box = new THREE.Box3().setFromObject(avatar);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    avatar.position.x -= center.x;
+    avatar.position.z -= center.z;
+    avatar.position.y -= box.min.y;
+    const height = Math.max(size.y, 0.01);
+    const scale = 2.65 / height;
+    avatar.scale.setScalar(scale);
+    avatar.position.y = 0;
+    scene.add(avatar);
+    if (gltf.animations?.length) {
+      mixer = new THREE.AnimationMixer(avatar);
+      gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
+    }
+    loadingState.hidden = true;
+    connectionLabel.textContent = "3D avatar loaded";
+    stageCaption.textContent = gltf.animations?.length ? "Avatar animation ready" : "3D avatar ready";
+  }, undefined, (error) => {
+    console.error("Shabnam model load error:", error);
+    loadingState.hidden = true;
+    avatarError.hidden = false;
+    connectionLabel.textContent = "Model load error";
+  });
+  renderer.setAnimationLoop(() => {
+    const delta = clock.getDelta();
+    if (mixer) mixer.update(delta);
+    controls.update();
+    renderer.render(scene, camera);
+  });
+}
+function resize() {
+  if (!renderer || !camera) return;
+  const width = stage.clientWidth || 1;
+  const height = stage.clientHeight || 1;
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+try { init3D(); } catch (error) {
+  console.error(error);
+  loadingState.hidden = true;
+  avatarError.hidden = false;
+  connectionLabel.textContent = "3D unsupported";
+}
+
+$("rotateButton").addEventListener("click", () => {
+  autoRotate = !autoRotate;
+  if (controls) controls.autoRotate = autoRotate;
+  $("rotateButton").style.color = autoRotate ? "#6be2dc" : "";
+});
+$("resetViewButton").addEventListener("click", () => {
+  if (!camera || !controls) return;
+  camera.position.set(0, 1.35, 4.7);
+  controls.target.set(0, 1, 0);
+  controls.update();
+});
+$("fullscreenButton").addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) await stage.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch { stageCaption.textContent = "Fullscreen is not available in this browser"; }
+});
+
+const messagesEl = $("messages");
+const input = $("messageInput");
+const historyKey = "shabnam-ai-chat-v1";
+let history = [];
+try { history = JSON.parse(localStorage.getItem(historyKey) || "[]"); } catch { history = []; }
+function addMessage(text, role, save = true) {
+  const article = document.createElement("article");
+  article.className = "message " + (role === "user" ? "user-message" : "assistant-message");
+  const avatarEl = document.createElement("div");
+  avatarEl.className = "message-avatar";
+  avatarEl.textContent = role === "user" ? "Y" : "S";
+  const wrap = document.createElement("div");
+  wrap.className = "bubble-wrap";
+  const sender = document.createElement("span");
+  sender.className = "sender";
+  sender.textContent = role === "user" ? "YOU" : "SHABNAM";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+  const time = document.createElement("time");
+  time.textContent = new Date().toLocaleTimeString("hi-IN", {hour:"2-digit",minute:"2-digit"});
+  wrap.append(sender, bubble, time);
+  article.append(avatarEl, wrap);
+  messagesEl.append(article);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  if (save) {
+    history.push({role, text, at:Date.now()});
+    history = history.slice(-80);
+    try { localStorage.setItem(historyKey, JSON.stringify(history)); } catch {}
+  }
+}
+history.forEach((item) => addMessage(item.text, item.role, false));
+
+function localReply(message) {
+  const m = message.toLowerCase();
+  if (/namaste|hello|hi|hey|हेलो|नमस्ते/.test(m)) return "Namaste! 😊 Batao, aaj kya karna hai?";
+  if (/naam|name|कौन हो/.test(m)) return "Mera naam Shabnam hai. Main tumhari personal assistant ka early version hoon.";
+  if (/code|coding|github|website|ऐप|app|program/.test(m)) return "Main coding project ko plan karne aur code likhne mein madad ke liye taiyar hoon. Abhi mera live AI coding engine connect nahi hua hai; iske liye secure backend aur AI API connection banana hoga.";
+  if (/udaas|sad|दुख|परेशान/.test(m)) { setMood("Caring", "Main sun rahi hoon. Aaram se batao kya hua."); return "Mujhe afsos hai ki tum pareshan ho. Agar tum batana chaho, main dhyan se sunungi."; }
+  if (/khush|happy|हँस|हंसी/.test(m)) { setMood("Happy", "Tumhari khushi achhi baat hai!"); return "Wah, ye sunkar achha laga! 😊"; }
+  if (/help|madad|मदद/.test(m)) return "Main abhi chat, voice input, 3D avatar aur browser mein chat history sambhal sakti hoon. Real AI answers aur coding ke liye backend connect karna baaki hai.";
+  return "Maine tumhara message padha. Abhi main basic local mode mein hoon, isliye har sawal ka intelligent jawab nahi de sakti. Shabnam ko real AI banane ke liye agle step mein secure AI backend connect karenge.";
+}
+function setMood(mood, caption) {
+  moodText.textContent = caption;
+  stageCaption.textContent = mood + " mood";
+}
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "hi-IN";
+  utterance.rate = 0.96;
+  utterance.pitch = 1.03;
+  utterance.onstart = () => { stageCaption.textContent = "Shabnam bol rahi hai…"; };
+  utterance.onend = () => { stageCaption.textContent = "Ready to chat"; };
+  window.speechSynthesis.speak(utterance);
+}
+function sendMessage(text) {
+  const clean = text.trim();
+  if (!clean) return;
+  addMessage(clean, "user");
+  input.value = "";
+  setMood("Listening", "Tumhari baat sun rahi hoon.");
+  const reply = localReply(clean);
+  window.setTimeout(() => {
+    addMessage(reply, "assistant");
+    setMood("Friendly", "Yahin hoon, baat karte hain.");
+    speak(reply);
+  }, 350);
+}
+$("chatForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendMessage(input.value);
+});
+$("clearChatButton").addEventListener("click", () => {
+  history = [];
+  localStorage.removeItem(historyKey);
+  messagesEl.replaceChildren();
+  addMessage("Chat clear ho gayi. Nayi baat shuru karein?", "assistant");
+});
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onstart = () => {
+    $("micButton").classList.add("listening");
+    $("voiceStatus").textContent = "Sun rahi hoon… ab bolo.";
+    setMood("Listening", "Tumhari awaaz sun rahi hoon.");
+  };
+  recognition.onresult = (event) => {
+    const spoken = event.results[0][0].transcript;
+    input.value = spoken;
+    $("voiceStatus").textContent = "Awaaz samajh aa gayi.";
+    sendMessage(spoken);
+  };
+  recognition.onerror = (event) => {
+    $("voiceStatus").textContent = "Voice error: " + event.error + ". Typing bhi kar sakte ho.";
+  };
+  recognition.onend = () => $("micButton").classList.remove("listening");
+} else {
+  $("voiceStatus").textContent = "Is browser mein speech recognition support nahi hai. Message type karo.";
+  $("micButton").disabled = true;
+  $("micButton").style.opacity = ".45";
+}
+$("micButton").addEventListener("click", () => {
+  if (!recognition) return;
+  try { recognition.start(); } catch { $("voiceStatus").textContent = "Mic pehle se active hai."; }
+});
