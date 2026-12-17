@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080d18" />
+  <meta name="description" content="Shabnam AI - personal assistant" />
+  <title>Shabnam AI</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Shabnam AI home">
+        <span class="brand-mark">S</span>
+        <span><strong>SHABNAM</strong><small>PERSONAL AI</small></span>
+      </a>
+      <div class="top-status"><span class="status-dot"></span><span id="connectionLabel">3D avatar ready</span></div>
+    </header>
+
+    <main class="workspace">
+      <section class="avatar-panel" aria-label="Shabnam 3D avatar">
+        <div class="avatar-heading">
+          <div><p class="eyebrow">YOUR PERSONAL ASSISTANT</p><h1>Shabnam</h1><p class="subheading" id="moodText">Yahin hoon, baat karte hain.</p></div>
+          <span class="online-pill"><i></i> ONLINE</span>
+        </div>
+        <div class="avatar-stage" id="avatarStage">
+          <div class="stage-glow"></div>
+          <div class="loading-state" id="loadingState"><span class="loader"></span><b>Shabnam ko load kar rahe hain…</b></div>
+          <canvas id="avatarCanvas" aria-label="Interactive 3D Shabnam model"></canvas>
+          <div class="avatar-error" id="avatarError" hidden>3D model load nahi hua. Check: public/models/realistic-woman.glb</div>
+          <div class="stage-caption"><span class="live-wave"><i></i><i></i><i></i><i></i></span><span id="stageCaption">Ready to chat</span></div>
+        </div>
+        <div class="avatar-controls">
+          <button class="icon-button" id="rotateButton" type="button" aria-label="Auto rotate" title="Auto rotate">⟳</button>
+          <button class="icon-button" id="resetViewButton" type="button" aria-label="Reset camera" title="Reset view">⌖</button>
+          <span class="control-hint">Drag to rotate · Pinch to zoom</span>
+          <button class="icon-button" id="fullscreenButton" type="button" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+        </div>
+        <div class="feature-row">
+          <div><span class="feature-icon">◉</span><span>3D Avatar</span></div>
+          <div><span class="feature-icon">♫</span><span>Voice chat</span></div>
+          <div><span class="feature-icon">♡</span><span>Personal memory</span></div>
+        </div>
+      </section>
+
+      <section class="chat-panel" aria-label="Chat with Shabnam">
+        <div class="chat-header">
+          <div class="chat-avatar">S</div>
+          <div><h2>Shabnam se baat karo</h2><p>Hindi aur English samajhti hai</p></div>
+          <button id="clearChatButton" class="text-button" type="button">Clear</button>
+        </div>
+        <div class="messages" id="messages" aria-live="polite">
+          <article class="message assistant-message"><div class="message-avatar">S</div><div class="bubble-wrap"><span class="sender">SHABNAM</span><div class="bubble">Namaste! Main Shabnam hoon. 😊<br/>Aaj main tumhari kis kaam mein madad kar sakti hoon?</div><time>Abhi</time></div></article>
+        </div>
+        <div class="voice-status" id="voiceStatus" aria-live="polite">Voice input ke liye mic dabao.</div>
+        <form class="composer" id="chatForm">
+          <button class="mic-button" id="micButton" type="button" aria-label="Speak to Shabnam" title="Speak">🎙</button>
+          <input id="messageInput" type="text" autocomplete="off" placeholder="Shabnam ko message likho…" maxlength="1200" />
+          <button class="send-button" type="submit" aria-label="Send message">➤</button>
+        </form>
+        <p class="privacy-note">Chats isi browser mein save hoti hain. Abhi AI brain connect nahi hai.</p>
+      </section>
+    </main>
+    <footer class="footer"><span>SHABNAM AI</span><span>Personal assistant · Early build</span></footer>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
