@@ -14,7 +14,7 @@ This repository needs a Node.js serverless host such as Vercel for `api/chat.js`
 
 Configure these environment variables in the hosting provider:
 - `OPENAI_API_KEY` — secret server-side key; never put it in browser code or commit it.
-- `OPENAI_MODEL` — optional model override; defaults to `gpt-5.5`.
+- `OPENAI_MODEL` — optional model override; defaults to `gpt-6-luna`.
 
 The API key is private and API usage may incur separate charges. Have a parent or guardian handle any account, billing, and secret setup. Never paste the key into chat, GitHub files, or a public repository.
 
