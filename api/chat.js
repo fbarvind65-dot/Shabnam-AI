@@ -33,9 +33,10 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Only POST requests are supported." });
   }
 
-  if (!process.env.OPENAI_API_KEY) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
     return res.status(503).json({
-      error: "AI backend abhi configure nahi hai. Hosting ke server-side environment mein OPENAI_API_KEY set karna hoga."
+      error: "Gemini backend abhi configure nahi hai. Vercel mein GEMINI_API_KEY set karo."
     });
   }
 
@@ -55,8 +56,8 @@ module.exports = async function handler(req, res) {
     )
     .slice(-12)
     .map((item) => ({
-      role: item.role,
-      content: item.content.slice(0, 4000)
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: item.content.slice(0, 4000) }]
     }));
 
   if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") {
@@ -64,43 +65,52 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const upstream = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + process.env.OPENAI_API_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-6-luna",
-        instructions: SYSTEM_PROMPT,
-        input: safeMessages,
-        max_output_tokens: 900
-      })
-    });
+    const upstream = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_PROMPT }]
+          },
+          contents: safeMessages,
+          generationConfig: {
+            maxOutputTokens: 900,
+            temperature: 0.7
+          }
+        })
+      }
+    );
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("AI provider error:", upstream.status, data && data.error && data.error.code);
+      console.error("Gemini provider error:", upstream.status, data && data.error && data.error.status);
       return res.status(502).json({
-        error: "AI service se jawab nahi mila. Server settings aur API usage check karni hogi."
+        error: "Gemini se jawab nahi mila. API key, model access aur Free Tier limit check karni hogi."
       });
     }
 
-    const answer = Array.isArray(data.output)
-      ? data.output
-          .filter((item) => item && item.type === "message" && Array.isArray(item.content))
-          .flatMap((item) => item.content)
-          .filter((part) => part && part.type === "output_text" && typeof part.text === "string")
+    const answer = Array.isArray(data.candidates)
+      ? data.candidates
+          .flatMap((candidate) => candidate && candidate.content && Array.isArray(candidate.content.parts)
+            ? candidate.content.parts
+            : [])
+          .filter((part) => part && typeof part.text === "string")
           .map((part) => part.text)
           .join("\n")
           .trim()
       : "";
+
     if (!answer) {
-      return res.status(502).json({ error: "AI ne khaali jawab diya. Dobara try karo." });
+      return res.status(502).json({ error: "Gemini ne khaali jawab diya. Dobara try karo." });
     }
     return res.status(200).json({ reply: answer });
   } catch (error) {
-    console.error("AI request failed:", error && error.message);
+    console.error("Gemini request failed:", error && error.message);
     return res.status(502).json({ error: "AI server se connection nahi ho paya." });
   }
 };
