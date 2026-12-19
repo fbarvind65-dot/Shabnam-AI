@@ -73,6 +73,20 @@
           </div>
           <p id="authMessage" class="auth-message" role="status">Login ya register karne ke liye email aur password bharo.</p>
         </section>
+
+        <section class="memory-card" aria-label="Shabnam long-term memory">
+          <div class="memory-heading"><strong>Long-Term Memory</strong><span>Sirf tumhari save ki hui baatein</span></div>
+          <label for="memoryCategory">Memory type</label>
+          <select id="memoryCategory">
+            <option value="personal">Personal Memory</option>
+            <option value="conversation">Conversation Memory</option>
+            <option value="knowledge">Knowledge Memory</option>
+          </select>
+          <label for="memoryInput">Kya yaad rakhna hai?</label>
+          <textarea id="memoryInput" maxlength="500" placeholder="Example: Mujhe simple Hindi mein jawab pasand hain."></textarea>
+          <button id="saveMemoryButton" class="auth-submit" type="button">Save Memory</button>
+          <div id="memoriesList" class="memories-list">Login karke memories manage karo.</div>
+        </section>
         <div class="messages" id="messages" aria-live="polite">
           <article class="message assistant-message"><div class="message-avatar">S</div><div class="bubble-wrap"><span class="sender">SHABNAM</span><div class="bubble">Namaste! Main Shabnam hoon. 😊<br/>Aaj main tumhari kis kaam mein madad kar sakti hoon?</div><time>Abhi</time></div></article>
         </div>
