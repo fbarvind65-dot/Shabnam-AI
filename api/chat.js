@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("Gemini provider error:", upstream.status, data && data.error && data.error.status);
+      console.error("Gemini provider error:", upstream.status, data && data.error && data.error.status, data && data.error && data.error.message);
       return res.status(502).json({
         error: "Gemini se jawab nahi mila. API key, model access aur Free Tier limit check karni hogi."
       });
