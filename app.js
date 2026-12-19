@@ -7,6 +7,16 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseServices = window.shabnamFirebase || null;
 if (firebaseServices) {
@@ -53,7 +63,10 @@ function updateAuthUI(user) {
   }
 }
 if (firebaseServices?.auth) {
-  onAuthStateChanged(firebaseServices.auth, updateAuthUI, (error) => {
+  onAuthStateChanged(firebaseServices.auth, async (user) => {
+    updateAuthUI(user);
+    await loadCloudHistory(user);
+  }, (error) => {
     setAuthMessage("Authentication status error: " + error.message, true);
   });
 } else {
@@ -220,7 +233,54 @@ const messagesEl = $("messages");
 const input = $("messageInput");
 const historyKey = "shabnam-ai-chat-v1";
 let history = [];
+let cloudHistoryLoading = false;
 try { history = JSON.parse(localStorage.getItem(historyKey) || "[]"); } catch { history = []; }
+
+async function loadCloudHistory(user) {
+  if (!messagesEl) return;
+  if (!user || !firebaseServices?.db) {
+    history = [];
+    messagesEl.replaceChildren();
+    return;
+  }
+  cloudHistoryLoading = true;
+  messagesEl.replaceChildren();
+  try {
+    const messagesRef = collection(firebaseServices.db, "users", user.uid, "messages");
+    const recentMessages = query(messagesRef, orderBy("createdAt", "asc"), limit(80));
+    const snapshot = await getDocs(recentMessages);
+    history = snapshot.docs.map((item) => {
+      const data = item.data();
+      return { role: data.role, text: data.text, at: data.createdAt?.toMillis?.() || Date.now() };
+    }).filter((item) => (item.role === "user" || item.role === "assistant") && typeof item.text === "string");
+    localStorage.setItem(historyKey, JSON.stringify(history));
+    history.forEach((item) => addMessage(item.text, item.role, false));
+    if (!history.length) {
+      addMessage("Namaste! Main Shabnam hoon. 😊 Aaj main tumhari kis kaam mein madad kar sakti hoon?", "assistant", false);
+    }
+    $("voiceStatus").textContent = "Cloud Memory connected. Chat account mein save hoti hai.";
+  } catch (error) {
+    console.error("Cloud history load failed:", error);
+    setAuthMessage("Login ho gaya, lekin Cloud Memory load nahi hui. Firestore Rules check karne honge.", true);
+    $("voiceStatus").textContent = "Cloud Memory access nahi mila. Firestore Rules check karo.";
+  } finally {
+    cloudHistoryLoading = false;
+  }
+}
+async function saveCloudMessage(text, role) {
+  const user = firebaseServices?.auth?.currentUser;
+  if (!user || !firebaseServices?.db || cloudHistoryLoading) return;
+  try {
+    await addDoc(collection(firebaseServices.db, "users", user.uid, "messages"), {
+      role,
+      text,
+      createdAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error("Cloud message save failed:", error);
+    $("voiceStatus").textContent = "Message is device par hai, Cloud Memory save nahi hui. Firestore Rules check karo.";
+  }
+}
 function addMessage(text, role, save = true) {
   const article = document.createElement("article");
   article.className = "message " + (role === "user" ? "user-message" : "assistant-message");
@@ -245,6 +305,7 @@ function addMessage(text, role, save = true) {
     history.push({role, text, at:Date.now()});
     history = history.slice(-80);
     try { localStorage.setItem(historyKey, JSON.stringify(history)); } catch {}
+    if (signedInUser && !cloudHistoryLoading) void saveCloudMessage(text, role);
   }
 }
 history.forEach((item) => addMessage(item.text, item.role, false));
@@ -310,10 +371,20 @@ $("chatForm").addEventListener("submit", (event) => {
   event.preventDefault();
   sendMessage(input.value);
 });
-$("clearChatButton").addEventListener("click", () => {
+$("clearChatButton").addEventListener("click", async () => {
   history = [];
   localStorage.removeItem(historyKey);
   messagesEl.replaceChildren();
+  const user = firebaseServices?.auth?.currentUser;
+  if (user && firebaseServices?.db) {
+    try {
+      const snapshot = await getDocs(collection(firebaseServices.db, "users", user.uid, "messages"));
+      await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)));
+    } catch (error) {
+      console.error("Cloud chat clear failed:", error);
+      $("voiceStatus").textContent = "Device chat clear hui, lekin Cloud Memory clear nahi hui.";
+    }
+  }
   addMessage("Chat clear ho gayi. Nayi baat shuru karein?", "assistant");
 });
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
