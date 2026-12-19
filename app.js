@@ -179,6 +179,9 @@ async function sendMessage(text) {
     content: item.text
   })).filter((item) => item.role === "user" || item.role === "assistant");
   try {
+    if (location.hostname.endsWith("github.io")) {
+      throw new Error("AI chat GitHub Pages par nahi chal sakti. Shabnam AI ko Vercel par deploy karna baaki hai.");
+    }
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
