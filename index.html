@@ -24,6 +24,53 @@
         <span><strong>SHABNAM</strong><small>PERSONAL AI</small></span>
       </a>
       <div class="top-status"><span class="status-dot"></span><span id="connectionLabel">3D avatar ready</span></div>
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <div class="menu-panel-head"><strong>Shabnam Menu</strong><button id="closeMenuButton" type="button" aria-label="Close menu">×</button></div>
+        <button class="menu-item" type="button" data-panel="settings">⚙ Settings</button>
+        <button class="menu-item" type="button" data-panel="history">♡ Chat History</button>
+        <section id="settingsPanel" class="menu-section" hidden>
+          <h3>Settings</h3>
+                  <section class="auth-card" id="authCard" aria-label="Shabnam account">
+          <div class="auth-heading"><strong id="authTitle">Shabnam account mein login karo</strong><span id="authState">Not signed in</span></div>
+          <form id="authForm" class="auth-form">
+            <label for="authEmail">Email</label>
+            <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required />
+            <label for="authPassword">Password</label>
+            <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Kam se kam 6 characters" required />
+            <button id="authSubmit" class="auth-submit" type="submit">Login</button>
+          </form>
+          <div class="auth-actions">
+            <button id="authModeButton" class="text-button" type="button">Naya account banao</button>
+            <button id="authLogoutButton" class="text-button" type="button" hidden>Logout</button>
+          </div>
+          <p id="authMessage" class="auth-message" role="status">Login ya register karne ke liye email aur password bharo.</p>
+        </section>
+
+        <section class="memory-card" aria-label="Shabnam long-term memory">
+          <div class="memory-heading"><strong>Long-Term Memory</strong><span>Sirf tumhari save ki hui baatein</span></div>
+          <label for="memoryCategory">Memory type</label>
+          <select id="memoryCategory">
+            <option value="personal">Personal Memory</option>
+            <option value="conversation">Conversation Memory</option>
+            <option value="knowledge">Knowledge Memory</option>
+          </select>
+          <label for="memoryInput">Kya yaad rakhna hai?</label>
+          <textarea id="memoryInput" maxlength="500" placeholder="Example: Mujhe simple Hindi mein jawab pasand hain."></textarea>
+          <button id="saveMemoryButton" class="auth-submit" type="button">Save Memory</button>
+          <div id="memoriesList" class="memories-list">Login karke memories manage karo.</div>
+        </section>
+
+          <section class="voice-settings">
+            <h3>Voice Assistant Settings</h3>
+            <label for="wakePhrase">Wake phrase</label>
+            <input id="wakePhrase" value="Hello Shabnam" maxlength="40" />
+            <label class="setting-toggle"><input id="wakeEnabled" type="checkbox" /> Wake phrase activation ON</label>
+            <p>Wake phrase setting save hoti hai. Browser background mein hamesha sun nahi sakta; voice activation ke liye page active aur mic permission zaroori hai.</p>
+          </section>
+        </section>
+        <section id="historyPanel" class="menu-section" hidden><h3>Chat History</h3><p>Recent messages isi chat screen par dikhte hain.</p></section>
+      </div>
     </header>
 
     <main class="workspace">
@@ -58,35 +105,11 @@
           <div><h2>Shabnam se baat karo</h2><p>Hindi aur English samajhti hai</p></div>
           <button id="clearChatButton" class="text-button" type="button">Clear</button>
         </div>
-        <section class="auth-card" id="authCard" aria-label="Shabnam account">
-          <div class="auth-heading"><strong id="authTitle">Shabnam account mein login karo</strong><span id="authState">Not signed in</span></div>
-          <form id="authForm" class="auth-form">
-            <label for="authEmail">Email</label>
-            <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required />
-            <label for="authPassword">Password</label>
-            <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Kam se kam 6 characters" required />
-            <button id="authSubmit" class="auth-submit" type="submit">Login</button>
-          </form>
-          <div class="auth-actions">
-            <button id="authModeButton" class="text-button" type="button">Naya account banao</button>
-            <button id="authLogoutButton" class="text-button" type="button" hidden>Logout</button>
-          </div>
-          <p id="authMessage" class="auth-message" role="status">Login ya register karne ke liye email aur password bharo.</p>
-        </section>
-
-        <section class="memory-card" aria-label="Shabnam long-term memory">
-          <div class="memory-heading"><strong>Long-Term Memory</strong><span>Sirf tumhari save ki hui baatein</span></div>
-          <label for="memoryCategory">Memory type</label>
-          <select id="memoryCategory">
-            <option value="personal">Personal Memory</option>
-            <option value="conversation">Conversation Memory</option>
-            <option value="knowledge">Knowledge Memory</option>
-          </select>
-          <label for="memoryInput">Kya yaad rakhna hai?</label>
-          <textarea id="memoryInput" maxlength="500" placeholder="Example: Mujhe simple Hindi mein jawab pasand hain."></textarea>
-          <button id="saveMemoryButton" class="auth-submit" type="button">Save Memory</button>
-          <div id="memoriesList" class="memories-list">Login karke memories manage karo.</div>
-        </section>
+        <nav class="chat-modes" aria-label="Chat mode">
+          <button class="mode-button active" type="button" data-mode="text"><span>▤</span> Text Chat</button>
+          <button class="mode-button" type="button" data-mode="voice"><span>♫</span> Voice Chat</button>
+          <button class="mode-button" type="button" data-mode="3d"><span>◉</span> 3D Chat</button>
+        </nav>
         <div class="messages" id="messages" aria-live="polite">
           <article class="message assistant-message"><div class="message-avatar">S</div><div class="bubble-wrap"><span class="sender">SHABNAM</span><div class="bubble">Namaste! Main Shabnam hoon. 😊<br/>Aaj main tumhari kis kaam mein madad kar sakti hoon?</div><time>Abhi</time></div></article>
         </div>
