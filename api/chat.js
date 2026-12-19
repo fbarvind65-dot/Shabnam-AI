@@ -26,6 +26,8 @@ SAFETY AND PRIVACY
 
 Your goal is to be a dependable assistant: listen carefully, understand the user's actual request, and help one step at a time.`;
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
@@ -64,53 +66,75 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "A user message is required." });
   }
 
-  try {
-    const upstream = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-      {
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+  const requestBody = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: safeMessages,
+    generationConfig: { maxOutputTokens: 900, temperature: 0.7 }
+  });
+
+  let upstream;
+  let data = {};
+  let lastNetworkError;
+
+  // Retry only temporary server/rate-limit/network failures, at most twice.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      upstream = await fetch(url, {
         method: "POST",
         headers: {
           "x-goog-api-key": apiKey,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: SYSTEM_PROMPT }]
-          },
-          contents: safeMessages,
-          generationConfig: {
-            maxOutputTokens: 900,
-            temperature: 0.7
-          }
-        })
-      }
-    );
-
-    const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      console.error("Gemini provider error:", upstream.status, data && data.error && data.error.status, data && data.error && data.error.message);
-      return res.status(502).json({
-        error: "Gemini se jawab nahi mila. API key, model access aur Free Tier limit check karni hogi."
+        body: requestBody
       });
-    }
 
-    const answer = Array.isArray(data.candidates)
-      ? data.candidates
-          .flatMap((candidate) => candidate && candidate.content && Array.isArray(candidate.content.parts)
-            ? candidate.content.parts
-            : [])
-          .filter((part) => part && typeof part.text === "string")
-          .map((part) => part.text)
-          .join("\n")
-          .trim()
-      : "";
+      data = await upstream.json().catch(() => ({}));
+      if (upstream.ok) break;
 
-    if (!answer) {
-      return res.status(502).json({ error: "Gemini ne khaali jawab diya. Dobara try karo." });
+      const retryable = [408, 429, 500, 502, 503, 504].includes(upstream.status);
+      if (!retryable || attempt === 2) break;
+
+      const delay = 900 * (2 ** attempt) + Math.floor(Math.random() * 300);
+      console.warn("Gemini temporary error; retrying:", upstream.status, "attempt", attempt + 1);
+      await wait(delay);
+    } catch (error) {
+      lastNetworkError = error;
+      if (attempt === 2) break;
+      const delay = 900 * (2 ** attempt) + Math.floor(Math.random() * 300);
+      console.warn("Gemini network error; retrying:", error && error.message, "attempt", attempt + 1);
+      await wait(delay);
     }
-    return res.status(200).json({ reply: answer });
-  } catch (error) {
-    console.error("Gemini request failed:", error && error.message);
-    return res.status(502).json({ error: "AI server se connection nahi ho paya." });
   }
+
+  if (lastNetworkError && !upstream) {
+    console.error("Gemini request failed after retries:", lastNetworkError.message);
+    return res.status(502).json({
+      error: "Gemini se connection nahi ho paaya. Thodi der baad dobara try karo."
+    });
+  }
+
+  if (!upstream || !upstream.ok) {
+    console.error("Gemini provider error after retries:", upstream && upstream.status, data && data.error && data.error.status, data && data.error && data.error.message);
+    const status = upstream && upstream.status === 503 ? 503 : 502;
+    return res.status(status).json({
+      error: "Gemini abhi busy hai ya jawab nahi de paaya. Thodi der baad dobara try karo."
+    });
+  }
+
+  const answer = Array.isArray(data.candidates)
+    ? data.candidates
+        .flatMap((candidate) => candidate && candidate.content && Array.isArray(candidate.content.parts)
+          ? candidate.content.parts
+          : [])
+        .filter((part) => part && typeof part.text === "string")
+        .map((part) => part.text)
+        .join("\n")
+        .trim()
+    : "";
+
+  if (!answer) {
+    return res.status(502).json({ error: "Gemini ne khaali jawab diya. Dobara try karo." });
+  }
+  return res.status(200).json({ reply: answer });
 };
