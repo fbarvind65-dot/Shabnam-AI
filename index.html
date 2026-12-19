@@ -69,7 +69,7 @@
             <p>Wake phrase setting save hoti hai. Browser background mein hamesha sun nahi sakta; voice activation ke liye page active aur mic permission zaroori hai.</p>
           </section>
         </section>
-        <section id="historyPanel" class="menu-section" hidden><h3>Chat History</h3><p>Recent messages isi chat screen par dikhte hain.</p></section>
+        <section id="historyPanel" class="menu-section" hidden><h3>Chat History</h3><p>Recent messages isi chat screen par dikhte hain.</p><button id="clearChatButton" class="menu-item" type="button">Clear current chat</button></section>
       </div>
     </header>
 
@@ -92,18 +92,13 @@
           <span class="control-hint">Drag to rotate · Pinch to zoom</span>
           <button class="icon-button" id="fullscreenButton" type="button" aria-label="Fullscreen" title="Fullscreen">⛶</button>
         </div>
-        <div class="feature-row">
-          <div><span class="feature-icon">◉</span><span>3D Avatar</span></div>
-          <div><span class="feature-icon">♫</span><span>Voice chat</span></div>
-          <div><span class="feature-icon">♡</span><span>Chat history</span></div>
-        </div>
+
       </section>
 
       <section class="chat-panel" aria-label="Chat with Shabnam">
         <div class="chat-header">
           <div class="chat-avatar">S</div>
           <div><h2>Shabnam se baat karo</h2><p>Hindi aur English samajhti hai</p></div>
-          <button id="clearChatButton" class="text-button" type="button">Clear</button>
         </div>
         <nav class="chat-modes" aria-label="Chat mode">
           <button class="mode-button active" type="button" data-mode="text"><span>▤</span> Text Chat</button>
@@ -115,7 +110,7 @@
         </div>
         <div class="voice-status" id="voiceStatus" aria-live="polite">Voice input ke liye mic dabao.</div>
         <form class="composer" id="chatForm">
-          <button class="mic-button" id="micButton" type="button" aria-label="Speak to Shabnam" title="Speak">🎙</button>
+          <button class="mic-button" id="micButton" hidden type="button" aria-label="Speak to Shabnam" title="Speak">🎙</button>
           <input id="messageInput" type="text" autocomplete="off" placeholder="Shabnam ko message likho…" maxlength="1200" />
           <button class="send-button" type="submit" aria-label="Send message">➤</button>
         </form>
