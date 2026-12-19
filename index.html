@@ -66,7 +66,11 @@
             <label for="wakePhrase">Wake phrase</label>
             <input id="wakePhrase" value="Hello Shabnam" maxlength="40" />
             <label class="setting-toggle"><input id="wakeEnabled" type="checkbox" /> Wake phrase activation ON</label>
-            <p>Wake phrase setting save hoti hai. Browser background mein hamesha sun nahi sakta; voice activation ke liye page active aur mic permission zaroori hai.</p>
+            <div class="wake-controls">
+              <button id="wakeStartButton" class="auth-submit" type="button">Start Wake Listening</button>
+              <button id="wakeStopButton" class="text-button" type="button" disabled>Stop Listening</button>
+            </div>
+            <p>Start dabane par browser mic permission maangega. Shabnam sirf khule hue page par wake phrase sunegi; background mein nahi.</p>
           </section>
         </section>
         <section id="historyPanel" class="menu-section" hidden><h3>Chat History</h3><p>Recent messages isi chat screen par dikhte hain.</p><button id="clearChatButton" class="menu-item" type="button">Clear current chat</button></section>
