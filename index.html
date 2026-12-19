@@ -72,6 +72,27 @@
     </main>
     <footer class="footer"><span>SHABNAM AI</span><span>Personal assistant · Early build</span></footer>
   </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAsHCBK2HaJ3FmuuHDSmBrs84CUaI34lrY",
+      authDomain: "shabnam-ai.firebaseapp.com",
+      projectId: "shabnam-ai",
+      storageBucket: "shabnam-ai.firebasestorage.app",
+      messagingSenderId: "720915081319",
+      appId: "1:720915081319:web:8fd15cd65346c40477ccc2"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    window.shabnamFirebase = {
+      app: firebaseApp,
+      auth: getAuth(firebaseApp),
+      db: getFirestore(firebaseApp)
+    };
+  </script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
