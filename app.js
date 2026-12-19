@@ -231,6 +231,37 @@ $("fullscreenButton").addEventListener("click", async () => {
   } catch { stageCaption.textContent = "Fullscreen is not available in this browser"; }
 });
 
+
+const menuButton = $("menuButton");
+const menuPanel = $("menuPanel");
+$("closeMenuButton").addEventListener("click", () => { menuPanel.hidden = true; menuButton.setAttribute("aria-expanded", "false"); });
+menuButton.addEventListener("click", () => { menuPanel.hidden = !menuPanel.hidden; menuButton.setAttribute("aria-expanded", String(!menuPanel.hidden)); });
+document.querySelectorAll(".menu-item").forEach((button) => button.addEventListener("click", () => {
+  $("settingsPanel").hidden = button.dataset.panel !== "settings";
+  $("historyPanel").hidden = button.dataset.panel !== "history";
+}));
+const wakePhraseInput = $("wakePhrase");
+const wakeEnabledInput = $("wakeEnabled");
+try {
+  wakePhraseInput.value = localStorage.getItem("shabnam-wake-phrase") || "Hello Shabnam";
+  wakeEnabledInput.checked = localStorage.getItem("shabnam-wake-enabled") === "true";
+} catch {}
+wakePhraseInput.addEventListener("change", () => { try { localStorage.setItem("shabnam-wake-phrase", wakePhraseInput.value.trim() || "Hello Shabnam"); } catch {} });
+wakeEnabledInput.addEventListener("change", () => {
+  try { localStorage.setItem("shabnam-wake-enabled", String(wakeEnabledInput.checked)); } catch {}
+  $("voiceStatus").textContent = wakeEnabledInput.checked
+    ? "Wake phrase preference save hui. Background listening supported nahi hai; mic manually start karo."
+    : "Wake phrase activation preference OFF.";
+});
+document.querySelectorAll(".mode-button").forEach((button) => button.addEventListener("click", () => {
+  document.querySelectorAll(".mode-button").forEach((item) => item.classList.toggle("active", item === button));
+  const mode = button.dataset.mode;
+  document.querySelector(".avatar-panel").classList.toggle("mode-hidden", mode !== "3d");
+  $("micButton").hidden = mode === "text";
+  input.placeholder = mode === "voice" ? "Voice chat ke liye mic dabao…" : "Shabnam ko message likho…";
+  $("voiceStatus").textContent = mode === "voice" ? "Voice Chat: mic dabakar bolna shuru karo." : mode === "3d" ? "3D Chat active." : "Text Chat active.";
+}));
+
 const messagesEl = $("messages");
 const input = $("messageInput");
 const historyKey = "shabnam-ai-chat-v1";
