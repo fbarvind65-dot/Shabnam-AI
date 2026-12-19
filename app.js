@@ -252,12 +252,12 @@ async function loadCloudHistory(user) {
   messagesEl.replaceChildren();
   try {
     const messagesRef = collection(firebaseServices.db, "users", user.uid, "messages");
-    const recentMessages = query(messagesRef, orderBy("createdAt", "asc"), limit(80));
+    const recentMessages = query(messagesRef, orderBy("createdAt", "desc"), limit(80));
     const snapshot = await getDocs(recentMessages);
     history = snapshot.docs.map((item) => {
       const data = item.data();
       return { role: data.role, text: data.text, at: data.createdAt?.toMillis?.() || Date.now() };
-    }).filter((item) => (item.role === "user" || item.role === "assistant") && typeof item.text === "string");
+    }).filter((item) => (item.role === "user" || item.role === "assistant") && typeof item.text === "string").reverse();
     localStorage.setItem(historyKey, JSON.stringify(history));
     history.forEach((item) => addMessage(item.text, item.role, false));
     if (!history.length) {
