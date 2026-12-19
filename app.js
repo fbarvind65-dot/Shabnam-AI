@@ -234,12 +234,17 @@ const input = $("messageInput");
 const historyKey = "shabnam-ai-chat-v1";
 let history = [];
 let cloudHistoryLoading = false;
-try { history = JSON.parse(localStorage.getItem(historyKey) || "[]"); } catch { history = []; }
+try {
+  history = firebaseServices?.auth?.currentUser
+    ? JSON.parse(localStorage.getItem(historyKey) || "[]")
+    : [];
+} catch { history = []; }
 
 async function loadCloudHistory(user) {
   if (!messagesEl) return;
   if (!user || !firebaseServices?.db) {
     history = [];
+    try { localStorage.removeItem(historyKey); } catch {}
     messagesEl.replaceChildren();
     return;
   }
