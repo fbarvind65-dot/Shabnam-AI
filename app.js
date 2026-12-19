@@ -2,6 +2,13 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+const firebaseServices = window.shabnamFirebase || null;
+if (firebaseServices) {
+  console.info("Shabnam AI Firebase connected:", firebaseServices.app.options.projectId);
+} else {
+  console.error("Shabnam AI Firebase initialization was not available.");
+}
+
 const $ = (id) => document.getElementById(id);
 const canvas = $("avatarCanvas");
 const stage = $("avatarStage");
