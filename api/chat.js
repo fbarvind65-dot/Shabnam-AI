@@ -28,11 +28,39 @@ Your goal is to be a dependable assistant: listen carefully, understand the user
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Shabnam Core v1: deterministic replies that do not call an external AI.
+function resolveLocalReply(message) {
+  const text = String(message || "").trim().toLowerCase();
+  if (/^(hi|hello|hey|namaste|namaskar|नमस्ते|नमस्कार|हाय|हेलो)[!.\\s]*$/.test(text)) {
+    return "Namaste! Main Shabnam hoon. Aaj kis baare mein baat karein?";
+  }
+  if (/(tumhara naam kya|aapka naam kya|who are you|तुम कौन हो|आप कौन हो|तुम्हारा नाम क्या)/.test(text)) {
+    return "Mera naam Shabnam hai. Main tumhari personal AI assistant hoon. Abhi mera Core Engine basic baatein khud sambhalta hai; mushkil sawalon ke liye external language model ki madad abhi lagi hui hai.";
+  }
+  if (/(kaise ho|kya haal|कैसी हो|कैसे हो|क्या हाल)/.test(text)) {
+    return "Main theek hoon! Tum kaise ho? Aaj kya karna hai?";
+  }
+  if (/(dhanyavaad|shukriya|thank you|thanks|धन्यवाद|शुक्रिया)/.test(text)) {
+    return "Tumhara swagat hai! Aur kis cheez mein madad karun?";
+  }
+  if (/(tum apna code|apna code thik|khud ko thik|अपना कोड ठीक)/.test(text)) {
+    return "Main apne aap repository ka code nahi badal sakti. Lekin Shabnam ke developer ke roop mein tumhare saath milkar code samajh sakti hoon aur approved changes kar sakti hoon.";
+  }
+  return null;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Only POST requests are supported." });
+  }
+
+  const incomingMessages = Array.isArray(req.body && req.body.messages) ? req.body.messages : [];
+  const latestUserMessage = [...incomingMessages].reverse().find((item) => item && item.role === "user" && typeof item.content === "string");
+  const localReply = latestUserMessage ? resolveLocalReply(latestUserMessage.content) : null;
+  if (localReply) {
+    return res.status(200).json({ reply: localReply, engine: "shabnam-core-v1" });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
