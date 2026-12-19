@@ -11,6 +11,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  doc,
   getDocs,
   limit,
   orderBy,
@@ -66,6 +67,7 @@ if (firebaseServices?.auth) {
   onAuthStateChanged(firebaseServices.auth, async (user) => {
     updateAuthUI(user);
     await loadCloudHistory(user);
+    await loadCloudMemories(user);
   }, (error) => {
     setAuthMessage("Authentication status error: " + error.message, true);
   });
@@ -272,6 +274,100 @@ async function loadCloudHistory(user) {
     cloudHistoryLoading = false;
   }
 }
+
+const memoriesEl = $("memoriesList");
+const memoryInput = $("memoryInput");
+const memoryCategory = $("memoryCategory");
+let savedMemories = [];
+
+async function loadCloudMemories(user) {
+  savedMemories = [];
+  if (!memoriesEl) return;
+  memoriesEl.replaceChildren();
+  if (!user || !firebaseServices?.db) {
+    memoriesEl.textContent = "Memories dekhne ke liye login karo.";
+    return;
+  }
+  try {
+    const ref = collection(firebaseServices.db, "users", user.uid, "memories");
+    const snapshot = await getDocs(query(ref, orderBy("createdAt", "desc"), limit(50)));
+    savedMemories = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+      .filter((item) => typeof item.text === "string" && ["personal", "conversation", "knowledge"].includes(item.category));
+    renderMemories();
+  } catch (error) {
+    console.error("Memory load failed:", error);
+    memoriesEl.textContent = "Memory load nahi hui. Firestore Rules check karo.";
+  }
+}
+function renderMemories() {
+  if (!memoriesEl) return;
+  memoriesEl.replaceChildren();
+  if (!savedMemories.length) {
+    memoriesEl.textContent = "Abhi koi saved memory nahi hai.";
+    return;
+  }
+  savedMemories.forEach((memory) => {
+    const item = document.createElement("div");
+    item.className = "memory-item";
+    const content = document.createElement("span");
+    content.textContent = "[" + memory.category + "] " + memory.text;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "memory-delete";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", async () => {
+      const user = firebaseServices?.auth?.currentUser;
+      if (!user) return;
+      remove.disabled = true;
+      try {
+        await deleteDoc(doc(firebaseServices.db, "users", user.uid, "memories", memory.id));
+        savedMemories = savedMemories.filter((entry) => entry.id !== memory.id);
+        renderMemories();
+        $("voiceStatus").textContent = "Memory delete ho gayi.";
+      } catch (error) {
+        console.error("Memory delete failed:", error);
+        remove.disabled = false;
+        $("voiceStatus").textContent = "Memory delete nahi hui.";
+      }
+    });
+    item.append(content, remove);
+    memoriesEl.append(item);
+  });
+}
+$("saveMemoryButton").addEventListener("click", async () => {
+  const user = firebaseServices?.auth?.currentUser;
+  const text = memoryInput.value.trim();
+  if (!user || !firebaseServices?.db) {
+    $("voiceStatus").textContent = "Memory save karne ke liye pehle login karo.";
+    return;
+  }
+  if (!text) {
+    $("voiceStatus").textContent = "Pehle memory likho.";
+    return;
+  }
+  if (text.length > 500) {
+    $("voiceStatus").textContent = "Memory 500 characters se chhoti rakho.";
+    return;
+  }
+  const button = $("saveMemoryButton");
+  button.disabled = true;
+  try {
+    await addDoc(collection(firebaseServices.db, "users", user.uid, "memories"), {
+      category: memoryCategory.value,
+      text,
+      createdAt: serverTimestamp()
+    });
+    memoryInput.value = "";
+    await loadCloudMemories(user);
+    $("voiceStatus").textContent = "Memory save ho gayi.";
+  } catch (error) {
+    console.error("Memory save failed:", error);
+    $("voiceStatus").textContent = "Memory save nahi hui. Firestore Rules update karne honge.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function saveCloudMessage(text, role) {
   const user = firebaseServices?.auth?.currentUser;
   if (!user || !firebaseServices?.db || cloudHistoryLoading) return;
@@ -351,7 +447,7 @@ async function sendMessage(text) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: conversation })
+      body: JSON.stringify({ messages: conversation, memories: savedMemories.map(({ category, text }) => ({ category, text })).slice(0, 50) })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "AI server se jawab nahi mila.");
@@ -390,7 +486,7 @@ $("clearChatButton").addEventListener("click", async () => {
       $("voiceStatus").textContent = "Device chat clear hui, lekin Cloud Memory clear nahi hui.";
     }
   }
-  addMessage("Chat clear ho gayi. Nayi baat shuru karein?", "assistant");
+  addMessage("Chat clear ho gayi. Saved memories safe hain.", "assistant", false);
 });
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
