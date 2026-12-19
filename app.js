@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 const firebaseServices = window.shabnamFirebase || null;
 if (firebaseServices) {
@@ -8,6 +14,93 @@ if (firebaseServices) {
 } else {
   console.error("Shabnam AI Firebase initialization was not available.");
 }
+
+
+const authForm = document.getElementById("authForm");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authTitle = document.getElementById("authTitle");
+const authSubmit = document.getElementById("authSubmit");
+const authModeButton = document.getElementById("authModeButton");
+const authLogoutButton = document.getElementById("authLogoutButton");
+const authState = document.getElementById("authState");
+const authMessage = document.getElementById("authMessage");
+let isRegisterMode = false;
+let signedInUser = null;
+
+function setAuthMessage(message, isError = false) {
+  authMessage.textContent = message;
+  authMessage.classList.toggle("error", isError);
+}
+function updateAuthUI(user) {
+  signedInUser = user || null;
+  if (user) {
+    authTitle.textContent = "Shabnam account";
+    authState.textContent = "Signed in: " + user.email;
+    authForm.hidden = true;
+    authModeButton.hidden = true;
+    authLogoutButton.hidden = false;
+    setAuthMessage("Login successful. Account authentication is active.");
+  } else {
+    authTitle.textContent = isRegisterMode ? "Naya Shabnam account banao" : "Shabnam account mein login karo";
+    authState.textContent = "Not signed in";
+    authForm.hidden = false;
+    authSubmit.textContent = isRegisterMode ? "Create account" : "Login";
+    authPassword.autocomplete = isRegisterMode ? "new-password" : "current-password";
+    authModeButton.hidden = false;
+    authModeButton.textContent = isRegisterMode ? "Pehle se account hai? Login" : "Naya account banao";
+    authLogoutButton.hidden = true;
+  }
+}
+if (firebaseServices?.auth) {
+  onAuthStateChanged(firebaseServices.auth, updateAuthUI, (error) => {
+    setAuthMessage("Authentication status error: " + error.message, true);
+  });
+} else {
+  setAuthMessage("Firebase connect nahi hua. Page reload karke check karo.", true);
+}
+authModeButton.addEventListener("click", () => {
+  isRegisterMode = !isRegisterMode;
+  updateAuthUI(signedInUser);
+});
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!firebaseServices?.auth) {
+    setAuthMessage("Firebase abhi available nahi hai. Page reload karke try karo.", true);
+    return;
+  }
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  authSubmit.disabled = true;
+  setAuthMessage(isRegisterMode ? "Account ban raha hai…" : "Login ho raha hai…");
+  try {
+    if (isRegisterMode) {
+      await createUserWithEmailAndPassword(firebaseServices.auth, email, password);
+    } else {
+      await signInWithEmailAndPassword(firebaseServices.auth, email, password);
+    }
+    authPassword.value = "";
+  } catch (error) {
+    const messages = {
+      "auth/email-already-in-use": "Is email par account pehle se hai. Login karo.",
+      "auth/invalid-email": "Email address sahi nahi lag raha.",
+      "auth/weak-password": "Password kam se kam 6 characters ka rakho.",
+      "auth/invalid-credential": "Email ya password sahi nahi hai.",
+      "auth/network-request-failed": "Internet connection check karke dobara try karo.",
+      "auth/too-many-requests": "Bahut attempts hue. Thodi der baad try karo."
+    };
+    setAuthMessage(messages[error.code] || ("Login error: " + error.message), true);
+  } finally {
+    authSubmit.disabled = false;
+  }
+});
+authLogoutButton.addEventListener("click", async () => {
+  try {
+    await signOut(firebaseServices.auth);
+  } catch (error) {
+    setAuthMessage("Logout error: " + error.message, true);
+  }
+});
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("avatarCanvas");
