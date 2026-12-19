@@ -247,12 +247,78 @@ try {
   wakeEnabledInput.checked = localStorage.getItem("shabnam-wake-enabled") === "true";
 } catch {}
 wakePhraseInput.addEventListener("change", () => { try { localStorage.setItem("shabnam-wake-phrase", wakePhraseInput.value.trim() || "Hello Shabnam"); } catch {} });
+let wakeRecognition = null;
+let wakeListening = false;
+const wakeStartButton = $("wakeStartButton");
+const wakeStopButton = $("wakeStopButton");
+function setWakeUI(active, message) {
+  wakeListening = active;
+  wakeStartButton.disabled = active;
+  wakeStopButton.disabled = !active;
+  $("voiceStatus").textContent = message;
+}
+function stopWakeListening() {
+  if (wakeRecognition && wakeListening) {
+    try { wakeRecognition.stop(); } catch {}
+  }
+  setWakeUI(false, "Wake phrase listening band hai.");
+}
+function startWakeListening() {
+  if (!wakeEnabledInput.checked) {
+    $("voiceStatus").textContent = "Pehle Wake phrase activation ON karo.";
+    return;
+  }
+  if (!SpeechRecognition) {
+    $("voiceStatus").textContent = "Is browser mein wake phrase speech recognition supported nahi hai.";
+    return;
+  }
+  if (!wakeRecognition) {
+    wakeRecognition = new SpeechRecognition();
+    wakeRecognition.lang = "hi-IN";
+    wakeRecognition.continuous = true;
+    wakeRecognition.interimResults = false;
+    wakeRecognition.maxAlternatives = 1;
+    wakeRecognition.onstart = () => setWakeUI(true, "Wake phrase sun rahi hoon. Page khula rakho.");
+    wakeRecognition.onresult = (event) => {
+      const phrase = (wakePhraseInput.value.trim() || "Hello Shabnam").toLocaleLowerCase();
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const heard = event.results[i][0].transcript.trim();
+        const normalized = heard.toLocaleLowerCase();
+        const position = normalized.indexOf(phrase);
+        if (position !== -1) {
+          const command = heard.slice(position + phrase.length).replace(/^[\\s,.:;-]+/, "").trim();
+          stopWakeListening();
+          document.querySelector('.mode-button[data-mode="voice"]').click();
+          if (command) {
+            void sendMessage(command);
+          } else {
+            $("voiceStatus").textContent = "Shabnam activate ho gayi. Ab mic dabakar apni baat bolo.";
+          }
+          return;
+        }
+      }
+    };
+    wakeRecognition.onerror = (event) => {
+      setWakeUI(false, "Wake listening error: " + event.error + ". Start button se dobara try karo.");
+    };
+    wakeRecognition.onend = () => {
+      if (wakeListening) {
+        setWakeUI(false, "Wake listening ruk gayi. Start button dabakar dobara chalu karo.");
+      }
+    };
+  }
+  try { wakeRecognition.start(); } catch {
+    $("voiceStatus").textContent = "Wake listener pehle se start ho raha hai. Ek pal rukkar try karo.";
+  }
+}
+wakeStartButton.addEventListener("click", startWakeListening);
+wakeStopButton.addEventListener("click", stopWakeListening);
 wakeEnabledInput.addEventListener("change", () => {
   try { localStorage.setItem("shabnam-wake-enabled", String(wakeEnabledInput.checked)); } catch {}
-  $("voiceStatus").textContent = wakeEnabledInput.checked
-    ? "Wake phrase preference save hui. Background listening supported nahi hai; mic manually start karo."
-    : "Wake phrase activation preference OFF.";
+  if (!wakeEnabledInput.checked) stopWakeListening();
+  else $("voiceStatus").textContent = "Wake phrase ON hai. Start Wake Listening dabakar mic permission do.";
 });
+
 document.querySelectorAll(".mode-button").forEach((button) => button.addEventListener("click", () => {
   document.querySelectorAll(".mode-button").forEach((item) => item.classList.toggle("active", item === button));
   const mode = button.dataset.mode;
