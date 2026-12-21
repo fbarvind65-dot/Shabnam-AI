@@ -7,19 +7,31 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import java.io.File
+import java.io.FileOutputStream
+import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var status: TextView
+    private lateinit var offlineStatus: TextView
+    private lateinit var offlineReply: TextView
+    private lateinit var offlineInput: EditText
+    private var offlineBrain: OfflineBrain? = null
+    private val fileWorker = Executors.newSingleThreadExecutor()
 
     private val wakeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -40,13 +52,17 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
         status = TextView(this).apply {
             text = "Shabnam AI · Android"
             textSize = 14f
-            setPadding(16, 10, 16, 10)
+            setPadding(16, 10, 16, 8)
         }
-        val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+
+        val wakeControls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val start = Button(this).apply {
             text = "Start wake listening"
             setOnClickListener { requestAndStartListening() }
@@ -58,8 +74,45 @@ class MainActivity : Activity() {
                 status.text = "Wake listening stopped"
             }
         }
-        controls.addView(start, LinearLayout.LayoutParams(0, -2, 2f))
-        controls.addView(stop, LinearLayout.LayoutParams(0, -2, 1f))
+        wakeControls.addView(start, LinearLayout.LayoutParams(0, -2, 2f))
+        wakeControls.addView(stop, LinearLayout.LayoutParams(0, -2, 1f))
+
+        val offlinePanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(12, 6, 12, 8)
+        }
+        val offlineTitle = TextView(this).apply {
+            text = "Shabnam · Offline Brain"
+            textSize = 18f
+            setPadding(4, 6, 4, 4)
+        }
+        offlineStatus = TextView(this).apply {
+            text = "Model not loaded. Select a compatible .litertlm model file."
+            setPadding(4, 4, 4, 4)
+        }
+        val modelButton = Button(this).apply {
+            text = "Select Offline Model"
+            setOnClickListener { chooseOfflineModel() }
+        }
+        offlineInput = EditText(this).apply {
+            hint = "Offline Shabnam se baat karo"
+            minLines = 1
+            maxLines = 3
+        }
+        val sendButton = Button(this).apply {
+            text = "Send to Offline Brain"
+            setOnClickListener { sendOfflineMessage() }
+        }
+        offlineReply = TextView(this).apply {
+            text = "Offline replies will appear here."
+            setPadding(4, 6, 4, 6)
+        }
+        offlinePanel.addView(offlineTitle)
+        offlinePanel.addView(offlineStatus)
+        offlinePanel.addView(modelButton)
+        offlinePanel.addView(offlineInput)
+        offlinePanel.addView(sendButton)
+        offlinePanel.addView(offlineReply)
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -71,7 +124,6 @@ class MainActivity : Activity() {
                         request.origin.scheme == "https"
                     val asksOnlyForMicrophone = request.resources.isNotEmpty() &&
                         request.resources.all { it == PermissionRequest.RESOURCE_AUDIO_CAPTURE }
-
                     if (trustedOrigin && asksOnlyForMicrophone &&
                         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
                     ) {
@@ -85,7 +137,8 @@ class MainActivity : Activity() {
         }
 
         root.addView(status)
-        root.addView(controls)
+        root.addView(wakeControls)
+        root.addView(offlinePanel)
         root.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
 
@@ -95,6 +148,71 @@ class MainActivity : Activity() {
         } else {
             @Suppress("DEPRECATION")
             registerReceiver(wakeReceiver, filter)
+        }
+    }
+
+    private fun chooseOfflineModel() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        startActivityForResult(intent, REQUEST_MODEL)
+    }
+
+    @Deprecated("Use of startActivityForResult for compatibility with the current project")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_MODEL || resultCode != RESULT_OK) return
+        val uri: Uri = data?.data ?: return
+        contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        offlineStatus.text = "Copying model into app storage…"
+        fileWorker.execute {
+            try {
+                val modelsDir = File(filesDir, "models").apply { mkdirs() }
+                val target = File(modelsDir, "shabnam-gemma3-1b-it.litertlm")
+                val input = contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Could not open the selected file.")
+                input.use { source ->
+                    FileOutputStream(target).use { output -> source.copyTo(output) }
+                }
+                runOnUiThread {
+                    offlineStatus.text = "Model copied. Loading Offline Brain…"
+                    offlineBrain?.close()
+                    offlineBrain = OfflineBrain(this)
+                    offlineBrain?.load(object : OfflineBrain.Callback {
+                        override fun onReady() {
+                            offlineStatus.text = "Offline Brain ready. Internet is not needed for offline chat."
+                        }
+                        override fun onReply(text: String) {
+                            offlineReply.text = text
+                        }
+                        override fun onError(message: String) {
+                            offlineStatus.text = "Offline model error: $message"
+                        }
+                    })
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    offlineStatus.text = "Model import failed: " + (error.message ?: "Unknown error")
+                }
+            }
+        }
+    }
+
+    private fun sendOfflineMessage() {
+        val prompt = offlineInput.text.toString().trim()
+        if (prompt.isEmpty()) return
+        offlineReply.text = "Shabnam soch rahi hai…"
+        offlineBrain?.send(prompt, object : OfflineBrain.Callback {
+            override fun onReady() {}
+            override fun onReply(text: String) {
+                offlineReply.text = text
+            }
+            override fun onError(message: String) {
+                offlineReply.text = message
+            }
+        }) ?: run {
+            offlineReply.text = "Pehle compatible offline model select aur load karo."
         }
     }
 
@@ -136,11 +254,14 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        try {
-            unregisterReceiver(wakeReceiver)
-        } catch (_: Exception) {
-        }
+        try { unregisterReceiver(wakeReceiver) } catch (_: Exception) {}
+        offlineBrain?.close()
+        fileWorker.shutdown()
         webView.destroy()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val REQUEST_MODEL = 72
     }
 }
