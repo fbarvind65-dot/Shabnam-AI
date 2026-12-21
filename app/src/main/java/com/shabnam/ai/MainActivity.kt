@@ -3,6 +3,9 @@ package com.shabnam.ai
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -71,31 +74,65 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        window.statusBarColor = Color.rgb(8, 13, 24)
+        window.navigationBarColor = Color.rgb(8, 13, 24)
+        window.decorView.systemUiVisibility = 0
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(8, 13, 24))
+            setPadding(dp(12), dp(5), dp(12), 0)
         }
         status = TextView(this).apply {
-            text = "Shabnam AI · Android"
-            textSize = 14f
-            setPadding(16, 10, 16, 8)
+            text = "SHABNAM AI  ·  ANDROID"
+            textSize = 13f
+            setTextColor(Color.rgb(169, 183, 204))
+            letterSpacing = 0.06f
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(2), dp(4), dp(5))
         }
 
-        val wakeControls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val wakeControls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(7))
+        }
+        fun styleWakeButton(button: Button, highlighted: Boolean = false) {
+            button.isAllCaps = false
+            button.textSize = 13f
+            button.setTextColor(if (highlighted) Color.rgb(8, 20, 32) else Color.rgb(220, 232, 247))
+            button.background = GradientDrawable().apply {
+                setColor(if (highlighted) Color.rgb(105, 225, 205) else Color.rgb(22, 34, 53))
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), if (highlighted) Color.rgb(105, 225, 205) else Color.rgb(48, 65, 89))
+            }
+            button.minHeight = dp(48)
+            button.setPadding(dp(7), dp(5), dp(7), dp(5))
+            button.stateListAnimator = null
+        }
         val start = Button(this).apply {
-            text = "Start wake listening"
+            text = "Start listening"
+            styleWakeButton(this, true)
             setOnClickListener { requestAndStartListening() }
         }
         val stop = Button(this).apply {
             text = "Stop"
+            styleWakeButton(this)
             setOnClickListener {
                 stopService(Intent(this@MainActivity, WakePhraseService::class.java))
                 status.text = "Wake listening stopped"
             }
         }
-        wakeControls.addView(start, LinearLayout.LayoutParams(0, -2, 2f))
-        wakeControls.addView(stop, LinearLayout.LayoutParams(0, -2, 1f))
-        val brainButton = Button(this).apply { text = "Brain" }
-        wakeControls.addView(brainButton, LinearLayout.LayoutParams(0, -2, 1f))
+        val brainButton = Button(this).apply {
+            text = "Brain"
+            styleWakeButton(this)
+        }
+        fun buttonParams(weight: Float) = LinearLayout.LayoutParams(0, dp(48), weight).apply {
+            marginEnd = dp(6)
+        }
+        wakeControls.addView(start, buttonParams(1.35f))
+        wakeControls.addView(stop, buttonParams(0.75f))
+        wakeControls.addView(brainButton, LinearLayout.LayoutParams(0, dp(48), 0.8f))
 
         val offlinePanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -193,6 +230,8 @@ class MainActivity : Activity() {
             registerReceiver(wakeReceiver, filter)
         }
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
     private fun chooseOfflineModel() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
