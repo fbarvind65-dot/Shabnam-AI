@@ -523,6 +523,29 @@ function speak(text) {
   utterance.onend = () => { stageCaption.textContent = "Ready to chat"; };
   window.speechSynthesis.speak(utterance);
 }
+let offlineRequestCounter = 0;
+const offlineRequests = new Map();
+window.__shabnamOfflineResult = (requestId, success, message) => {
+  const pending = offlineRequests.get(requestId);
+  if (!pending) return;
+  offlineRequests.delete(requestId);
+  if (success) pending.resolve(String(message || ""));
+  else pending.reject(new Error(String(message || "Offline Brain reply failed.")));
+};
+function askNativeOffline(message) {
+  if (!window.ShabnamNative) return Promise.reject(new Error("Android offline brain bridge unavailable."));
+  const requestId = String(++offlineRequestCounter);
+  return new Promise((resolve, reject) => {
+    offlineRequests.set(requestId, { resolve, reject });
+    try {
+      window.ShabnamNative.askOffline(message, requestId);
+    } catch (error) {
+      offlineRequests.delete(requestId);
+      reject(error);
+    }
+  });
+}
+
 async function sendMessage(text) {
   const clean = text.trim();
   if (!clean) return;
@@ -555,10 +578,25 @@ async function sendMessage(text) {
     setMood("Friendly", "Yahin hoon, baat karte hain.");
     speak(data.reply.trim());
   } catch (error) {
-    const message = error && error.message ? error.message : "Connection error.";
-    addMessage("Abhi AI connect nahi ho paayi: " + message, "assistant");
-    setMood("Waiting", "AI connection ka intezar hai.");
-    $("voiceStatus").textContent = message;
+    const onlineError = error && error.message ? error.message : "Connection error.";
+    if (window.ShabnamNative) {
+      $("voiceStatus").textContent = "Online AI unavailable. Offline Shabnam se jawab aa raha hai…";
+      try {
+        const offlineReply = await askNativeOffline(clean);
+        addMessage(offlineReply.trim(), "assistant");
+        setMood("Friendly", "Offline mode · Yahin hoon.");
+        $("voiceStatus").textContent = "Offline Brain se jawab mila.";
+        speak(offlineReply.trim());
+      } catch (offlineError) {
+        addMessage("Online AI: " + onlineError + " | Offline AI: " + (offlineError.message || "not ready"), "assistant");
+        setMood("Waiting", "AI connection ka intezar hai.");
+        $("voiceStatus").textContent = "Offline Brain ready nahi. Brain panel mein model import/load karo.";
+      }
+    } else {
+      addMessage("Abhi AI connect nahi ho paayi: " + onlineError, "assistant");
+      setMood("Waiting", "AI connection ka intezar hai.");
+      $("voiceStatus").textContent = onlineError;
+    }
   } finally {
     input.disabled = false;
     $("micButton").disabled = !recognition;
