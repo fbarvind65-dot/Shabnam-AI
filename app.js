@@ -558,7 +558,7 @@ async function sendMessage(text) {
     const message = error && error.message ? error.message : "Connection error.";
     addMessage("Abhi AI connect nahi ho paayi: " + message, "assistant");
     setMood("Waiting", "AI connection ka intezar hai.");
-    $("voiceStatus").textContent = "AI backend ko Vercel par deploy aur configure karna baaki hai.";
+    $("voiceStatus").textContent = message;
   } finally {
     input.disabled = false;
     $("micButton").disabled = !recognition;
