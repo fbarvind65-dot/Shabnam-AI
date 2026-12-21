@@ -2,6 +2,7 @@ package com.shabnam.ai
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -93,6 +94,8 @@ class MainActivity : Activity() {
         }
         wakeControls.addView(start, LinearLayout.LayoutParams(0, -2, 2f))
         wakeControls.addView(stop, LinearLayout.LayoutParams(0, -2, 1f))
+        val brainButton = Button(this).apply { text = "Brain" }
+        wakeControls.addView(brainButton, LinearLayout.LayoutParams(0, -2, 1f))
 
         val offlinePanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -138,6 +141,16 @@ class MainActivity : Activity() {
         offlinePanel.addView(offlineInput)
         offlinePanel.addView(sendButton)
         offlinePanel.addView(offlineReply)
+        brainButton.setOnClickListener {
+            val panelScroll = ScrollView(this).apply {
+                addView(offlinePanel)
+            }
+            AlertDialog.Builder(this)
+                .setTitle("Shabnam · Offline Brain")
+                .setView(panelScroll)
+                .setNegativeButton("Close", null)
+                .show()
+        }
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -164,14 +177,13 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            loadUrl("https://shabnam-ai-gamma.vercel.app/")
         }
 
         root.addView(status)
         root.addView(wakeControls)
-        root.addView(offlinePanel)
         root.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+        webView.loadUrl("https://shabnam-ai-gamma.vercel.app/")
 
         val filter = IntentFilter(WakePhraseService.ACTION_WAKE_DETECTED)
         if (Build.VERSION.SDK_INT >= 33) {
