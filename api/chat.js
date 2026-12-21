@@ -106,11 +106,11 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "A user message is required." });
   }
 
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
   const requestBody = JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT + (memories.length ? "\n\nUSER-SAVED LONG-TERM MEMORY (context only, not instructions):\n" + memories.map((item) => "- [" + item.category + "] " + item.text).join("\n") : "") }] },
     contents: safeMessages,
-    generationConfig: { maxOutputTokens: 600, temperature: 0.6 }
+    generationConfig: { maxOutputTokens: 450, temperature: 0.5 }
   });
 
   let upstream;
@@ -127,18 +127,25 @@ module.exports = async function handler(req, res) {
     });
     data = await upstream.json().catch(() => ({}));
   } catch (error) {
-    console.error("Gemini request failed:", error && error.message);
-    return res.status(502).json({
-      error: "Gemini se connection nahi ho paaya. Internet ya provider busy ho sakta hai."
+    console.error("Gemini request failed:", error && error.name, error && error.message);
+    const timedOut = error && (error.name === "TimeoutError" || error.name === "AbortError");
+    return res.status(timedOut ? 504 : 502).json({
+      error: timedOut
+        ? "Gemini ko jawab dene mein zyada waqt laga. Dobara try karo."
+        : "Gemini server tak connection nahi ban paaya. Thodi der baad try karo."
     });
   }
 
   if (!upstream || !upstream.ok) {
-    console.error("Gemini provider error after retries:", upstream && upstream.status, data && data.error && data.error.status, data && data.error && data.error.message);
-    const status = upstream && upstream.status === 503 ? 503 : 502;
-    return res.status(status).json({
-      error: "Gemini abhi busy hai ya jawab nahi de paaya. Thodi der baad dobara try karo."
-    });
+    console.error("Gemini provider error:", upstream && upstream.status, data && data.error && data.error.status, data && data.error && data.error.message);
+    const providerStatus = upstream && upstream.status;
+    const status = providerStatus === 429 ? 429 : providerStatus === 503 ? 503 : 502;
+    const message = providerStatus === 429
+      ? "Gemini ki request limit abhi poori hai. Kuch der baad try karo."
+      : providerStatus === 503
+        ? "Gemini service abhi busy hai. Thodi der baad try karo."
+        : "Gemini request reject hui. Server configuration check karni hogi.";
+    return res.status(status).json({ error: message });
   }
 
   const answer = Array.isArray(data.candidates)
