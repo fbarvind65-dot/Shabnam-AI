@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.PermissionRequest
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -49,6 +50,56 @@ class MainActivity : Activity() {
                 activateWakeInWebView()
             }
         }
+    }
+
+    private inner class ShabnamJavascriptBridge {
+        @JavascriptInterface
+        fun askOffline(message: String, requestId: String) {
+            runOnUiThread {
+                val brain = offlineBrain
+                if (brain == null || !brain.isReady) {
+                    sendOfflineResult(requestId, false, "Offline model abhi ready nahi hai. Brain panel mein model import/load karo.")
+                    return@runOnUiThread
+                }
+                brain.send(message, object : OfflineBrain.Callback {
+                    override fun onReady() {}
+                    override fun onReply(text: String) {
+                        sendOfflineResult(requestId, true, text)
+                    }
+                    override fun onError(message: String) {
+                        sendOfflineResult(requestId, false, message)
+                    }
+                })
+            }
+        }
+    }
+
+    private fun sendOfflineResult(requestId: String, success: Boolean, message: String) {
+        val id = org.json.JSONObject.quote(requestId)
+        val value = org.json.JSONObject.quote(message)
+        webView.evaluateJavascript(
+            "window.__shabnamOfflineResult && window.__shabnamOfflineResult($id, $success, $value);",
+            null
+        )
+    }
+
+    private fun loadOfflineBrainIfAvailable() {
+        val brain = OfflineBrain(this)
+        offlineBrain = brain
+        if (!brain.hasModel()) {
+            offlineStatus.text = "Offline model not installed. Import the compatible .litertlm model once."
+            return
+        }
+        offlineStatus.text = "Offline model found. Loading Shabnam's offline brain…"
+        brain.load(object : OfflineBrain.Callback {
+            override fun onReady() {
+                offlineStatus.text = "Offline Brain ready. Online fail hone par chat isi brain par switch hogi."
+            }
+            override fun onReply(text: String) {}
+            override fun onError(message: String) {
+                offlineStatus.text = "Offline model load error: $message"
+            }
+        })
     }
 
     private fun activateWakeInWebView() {
@@ -199,6 +250,7 @@ class MainActivity : Activity() {
                     activateWakeInWebView()
                 }
             }
+            addJavascriptInterface(ShabnamJavascriptBridge(), "ShabnamNative")
             webChromeClient = object : WebChromeClient() {
                 override fun onPermissionRequest(request: PermissionRequest) {
                     val trustedOrigin = request.origin.host == "shabnam-ai-gamma.vercel.app" &&
@@ -220,6 +272,7 @@ class MainActivity : Activity() {
         root.addView(wakeControls)
         root.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+        loadOfflineBrainIfAvailable()
         webView.loadUrl("https://shabnam-ai-gamma.vercel.app/")
 
         val filter = IntentFilter(WakePhraseService.ACTION_WAKE_DETECTED)
