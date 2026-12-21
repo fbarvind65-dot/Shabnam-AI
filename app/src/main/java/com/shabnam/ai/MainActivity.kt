@@ -87,11 +87,18 @@ class MainActivity : Activity() {
             setPadding(4, 6, 4, 4)
         }
         offlineStatus = TextView(this).apply {
-            text = "Model not loaded. Select a compatible .litertlm model file."
+            text = "Offline model not installed. The compatible Gemma 3 1B int4 file is about 584 MB; use Wi-Fi and keep enough free storage."
             setPadding(4, 4, 4, 4)
         }
+        val getModelButton = Button(this).apply {
+            text = "Get Official Offline Model"
+            setOnClickListener {
+                offlineStatus.text = "Official model page opened. Review the model terms with a parent/guardian, then download the .litertlm file."
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://huggingface.co/litert-community/Gemma3-1B-IT/tree/main")))
+            }
+        }
         val modelButton = Button(this).apply {
-            text = "Select Offline Model"
+            text = "Import Downloaded .litertlm Model"
             setOnClickListener { chooseOfflineModel() }
         }
         offlineInput = EditText(this).apply {
@@ -109,6 +116,7 @@ class MainActivity : Activity() {
         }
         offlinePanel.addView(offlineTitle)
         offlinePanel.addView(offlineStatus)
+        offlinePanel.addView(getModelButton)
         offlinePanel.addView(modelButton)
         offlinePanel.addView(offlineInput)
         offlinePanel.addView(sendButton)
