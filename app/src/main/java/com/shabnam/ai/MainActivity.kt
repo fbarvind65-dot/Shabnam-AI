@@ -32,22 +32,39 @@ class MainActivity : Activity() {
     private lateinit var offlineInput: EditText
     private var offlineBrain: OfflineBrain? = null
     private val fileWorker = Executors.newSingleThreadExecutor()
+    private var webPageReady = false
+    private var pendingWake = false
+    private var pendingWakeCommand = ""
 
     private val wakeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == WakePhraseService.ACTION_WAKE_DETECTED) {
-                val command = intent.getStringExtra(WakePhraseService.EXTRA_COMMAND).orEmpty()
-                status.text = "Wake phrase detected — Voice Chat ready"
-                val commandJs = if (command.isNotBlank()) {
-                    "document.getElementById('messageInput').value=" + org.json.JSONObject.quote(command) + ";document.getElementById('chatForm').requestSubmit();"
-                } else ""
-                webView.evaluateJavascript(
-                    "document.querySelector('[data-mode=voice]')?.click();" +
-                    "document.getElementById('voiceStatus').textContent='Hello Shabnam detected. Voice Chat ready.';" + commandJs,
-                    null
-                )
+                pendingWakeCommand = intent.getStringExtra(WakePhraseService.EXTRA_COMMAND).orEmpty()
+                pendingWake = true
+                status.text = "Hello Shabnam detected"
+                activateWakeInWebView()
             }
         }
+    }
+
+    private fun activateWakeInWebView() {
+        if (!webPageReady || !pendingWake) return
+        pendingWake = false
+        val command = pendingWakeCommand
+        pendingWakeCommand = ""
+        val commandJs = if (command.isNotBlank()) {
+            "document.getElementById('messageInput').value=" + org.json.JSONObject.quote(command) + ";document.getElementById('chatForm').requestSubmit();"
+        } else {
+            // Speak a short acknowledgement first, then open the browser microphone.
+            "const u=new SpeechSynthesisUtterance('Haan, main sun rahi hoon. Boliye.');" +
+            "u.lang='hi-IN';u.onend=()=>document.getElementById('micButton')?.click();" +
+            "window.speechSynthesis.cancel();window.speechSynthesis.speak(u);"
+        }
+        webView.evaluateJavascript(
+            "document.querySelector('[data-mode=voice]')?.click();" +
+            "document.getElementById('voiceStatus').textContent='Hello Shabnam detected. Ab bolo.';" + commandJs,
+            null
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -125,7 +142,13 @@ class MainActivity : Activity() {
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    webPageReady = true
+                    activateWakeInWebView()
+                }
+            }
             webChromeClient = object : WebChromeClient() {
                 override fun onPermissionRequest(request: PermissionRequest) {
                     val trustedOrigin = request.origin.host == "shabnam-ai-gamma.vercel.app" &&
