@@ -1,24 +1,32 @@
 # Shabnam AI
 
-A mobile-friendly personal assistant interface with a Three.js GLB avatar and a server-side AI chat endpoint.
+Shabnam AI is a mobile-friendly personal assistant with a Three.js avatar, Android WebView shell, voice input, chat history, Gemini online chat, and an optional on-device Gemma 3 1B brain.
 
-## Features
-- Loads the avatar from `public/models/realistic-woman.glb`
-- Drag-to-rotate and pinch-to-zoom 3D viewer
-- Browser speech recognition (where supported) and Hindi speech synthesis
-- Chat history stored locally in the current browser
-- Server-side AI chat endpoint at `/api/chat`
+## Online AI setup (Vercel)
 
-## AI backend setup
-This repository needs a Node.js serverless host such as Vercel for `api/chat.js`. GitHub Pages is static hosting and cannot run this API route.
+The server-side endpoint is `api/chat.js`. In the Vercel project settings, add:
 
-Configure these environment variables in the hosting provider:
-- `OPENAI_API_KEY` — secret server-side key; never put it in browser code or commit it.
-- `OPENAI_MODEL` — optional model override; defaults to `gpt-6-luna`.
+- `GEMINI_API_KEY` — your Gemini API key, stored only as a server-side environment variable.
+- `GEMINI_MODEL` — optional model override. The default is `gemini-3.5-flash-lite`.
 
-The API key is private and API usage may incur separate charges. Have a parent or guardian handle any account, billing, and secret setup. Never paste the key into chat, GitHub files, or a public repository.
+After changing environment variables, redeploy the Vercel project. Never put the API key in `index.html`, `app.js`, Android code, or any public repository file.
 
-## Deploy
-Import this repository into Vercel and keep the project root at the repository root. Add the environment variables above in the Vercel project settings, then redeploy. The GLB file is loaded from `public/models/realistic-woman.glb`.
+To check whether the serverless route is deployed, open `/api/chat` on the deployed Shabnam domain. It should return a small JSON health response with `ok: true`. The `configured` field reports whether the server-side key exists; it never returns the key itself.
 
-The GitHub Pages workflow only publishes the static frontend; it does not run the AI endpoint.
+GitHub Pages is static hosting and cannot run the `/api/chat` serverless endpoint. Use the Vercel deployment for online chat.
+
+## Offline AI setup (Android)
+
+The Android app uses Google's LiteRT-LM runtime. Model weights are not bundled in the APK; import the Gemma 3 1B `.litertlm` file once through the Brain panel. The app copies it into private app storage and loads it locally, so offline chat does not require an internet connection after the model has been imported.
+
+The expected Gemma 3 1B int4 file is approximately 584 MB. The model is distributed under the Gemma terms; review and accept those terms before downloading. Keep enough free phone storage for the download, import copy, and runtime cache.
+
+The offline brain keeps one in-memory conversation while the app process remains active. Restarting the app creates a fresh conversation.
+
+## Android build
+
+The Android project is in `app/`. GitHub Actions builds a debug APK when Android source files change and uploads it as the `Shabnam-AI-debug-apk` workflow artifact.
+
+## Privacy and account setup
+
+Chat history and saved memories may be stored in Firebase for a signed-in user. Keep API keys and other credentials private. Ask a parent or guardian to help with any account, terms, or billing setup that may be required.

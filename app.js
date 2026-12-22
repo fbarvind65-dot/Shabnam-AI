@@ -564,8 +564,12 @@ async function sendMessage(text) {
     if (location.hostname.endsWith("github.io")) {
       throw new Error("AI chat GitHub Pages par nahi chal sakti. Shabnam AI ko Vercel par deploy karna baaki hai.");
     }
-    const response = await fetch("/api/chat", {
+    const apiUrl = new URL("/api/chat", window.location.origin);
+    const response = await fetch(apiUrl.toString(), {
       method: "POST",
+      mode: "same-origin",
+      credentials: "same-origin",
+      cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: conversation, memories: savedMemories.map(({ category, text }) => ({ category, text })).slice(0, 50) })
     });

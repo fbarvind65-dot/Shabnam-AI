@@ -3,6 +3,7 @@ package com.shabnam.ai
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -24,50 +25,66 @@ class OfflineBrain(context: Context) {
     }
 
     private val modelFile = File(File(context.filesDir, "models"), "shabnam-gemma3-1b-it.litertlm")
+    private val cacheDirectory = File(context.cacheDir, "shabnam-litert-cache")
     private val worker: ExecutorService = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+
     @Volatile private var engine: Engine? = null
     @Volatile private var conversation: Conversation? = null
     @Volatile var isReady: Boolean = false
         private set
 
-    fun hasModel(): Boolean = modelFile.isFile && modelFile.length() > 0L
+    fun hasModel(): Boolean = modelFile.isFile && modelFile.length() >= MIN_MODEL_BYTES
 
     fun load(callback: Callback) {
         worker.execute {
+            var candidateEngine: Engine? = null
+            var candidateConversation: Conversation? = null
             try {
-                if (!hasModel()) error("Offline model is not imported.")
-                if (isReady) {
+                if (!hasModel()) {
+                    error("Compatible .litertlm model is missing or incomplete. Import the official Gemma 3 1B LiteRT-LM file again.")
+                }
+                if (isReady && engine != null && conversation != null) {
                     main.post { callback.onReady() }
                     return@execute
                 }
-                val newEngine = Engine(
+
+                cacheDirectory.mkdirs()
+                val createdEngine = Engine(
                     EngineConfig(
                         modelPath = modelFile.absolutePath,
-                        cacheDir = File(modelFile.parentFile, "litert-cache").absolutePath
+                        backend = Backend.CPU(),
+                        cacheDir = cacheDirectory.absolutePath
                     )
                 )
-                newEngine.initialize()
-                val newConversation = newEngine.createConversation(
+                candidateEngine = createdEngine
+                createdEngine.initialize()
+
+                candidateConversation = createdEngine.createConversation(
                     ConversationConfig(
                         systemInstruction = Contents.of(
                             "You are Shabnam, a helpful personal AI assistant. " +
-                            "Reply naturally and respectfully. Prefer Hindi when the user writes Hindi. " +
+                            "Reply naturally and respectfully. Prefer simple Hindi or Hinglish " +
+                            "when the user writes Hindi or Hinglish; use English when they do. " +
+                            "Answer the actual question instead of repeating it. " +
                             "Use simple language and be honest when you do not know something."
                         )
                     )
                 )
-                engine = newEngine
-                conversation = newConversation
+
+                engine = createdEngine
+                conversation = candidateConversation
                 isReady = true
                 main.post { callback.onReady() }
             } catch (error: Exception) {
                 isReady = false
-                try { conversation?.close() } catch (_: Exception) {}
-                try { engine?.close() } catch (_: Exception) {}
+                try { candidateConversation?.close() } catch (_: Exception) {}
+                try { candidateEngine?.close() } catch (_: Exception) {}
                 conversation = null
                 engine = null
-                main.post { callback.onError(error.message ?: "Offline model could not be loaded.") }
+                main.post {
+                    callback.onError(error.message ?: "Offline model could not be loaded.")
+                }
             }
         }
     }
@@ -75,17 +92,25 @@ class OfflineBrain(context: Context) {
     fun send(message: String, callback: Callback) {
         val prompt = message.trim()
         if (prompt.isEmpty()) return
+
         worker.execute {
             try {
                 val activeConversation = conversation
                 if (!isReady || activeConversation == null) {
-                    main.post { callback.onError("Offline Brain ready nahi hai. Model load karo.") }
+                    main.post { callback.onError("Offline Brain ready nahi hai. Pehle model load karo.") }
                     return@execute
                 }
+
                 val response = activeConversation.sendMessage(prompt)
-                main.post { callback.onReply(response.toString()) }
+                val answer = response.toString().trim()
+                if (answer.isEmpty()) {
+                    error("Gemma ne khaali jawab diya. Ek baar phir poochho.")
+                }
+                main.post { callback.onReply(answer) }
             } catch (error: Exception) {
-                main.post { callback.onError(error.message ?: "Offline reply failed.") }
+                main.post {
+                    callback.onError(error.message ?: "Offline reply failed.")
+                }
             }
         }
     }
@@ -99,5 +124,10 @@ class OfflineBrain(context: Context) {
             engine = null
             worker.shutdown()
         }
+    }
+
+    companion object {
+        // Gemma 3 1B int4 LiteRT-LM model is approximately 584 MB.
+        private const val MIN_MODEL_BYTES = 100L * 1024L * 1024L
     }
 }
