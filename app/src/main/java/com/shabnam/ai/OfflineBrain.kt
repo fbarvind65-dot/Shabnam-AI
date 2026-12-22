@@ -102,7 +102,7 @@ class OfflineBrain(context: Context) {
                 }
 
                 val response = activeConversation.sendMessage(prompt)
-                val answer = response.text.trim()
+                val answer = response.toString().trim()
                 if (answer.isEmpty()) {
                     error("Gemma ne khaali jawab diya. Ek baar phir poochho.")
                 }
