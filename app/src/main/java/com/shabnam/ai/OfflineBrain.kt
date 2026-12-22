@@ -34,6 +34,8 @@ class OfflineBrain(context: Context) {
     @Volatile var isReady: Boolean = false
         private set
 
+    @Volatile private var replyLanguage: String = "AUTO"
+
     fun hasModel(): Boolean = modelFile.isFile && modelFile.length() >= MIN_MODEL_BYTES
 
     fun load(callback: Callback) {
@@ -101,7 +103,25 @@ class OfflineBrain(context: Context) {
                     return@execute
                 }
 
-                val response = activeConversation.sendMessage(prompt)
+                // Remember an explicit language request for the rest of this conversation.
+                val normalized = prompt.lowercase(java.util.Locale.ROOT)
+                if (normalized.contains("hindi me bolo") || normalized.contains("hindi mein bolo") ||
+                    normalized.contains("speak hindi") || normalized.contains("reply in hindi") ||
+                    normalized.contains("hindi mein baat") || normalized.contains("hindi me baat")) {
+                    replyLanguage = "HINDI"
+                } else if (normalized.contains("english me bolo") || normalized.contains("english mein bolo") ||
+                    normalized.contains("speak english") || normalized.contains("reply in english")) {
+                    replyLanguage = "ENGLISH"
+                }
+
+                val languageRule = when (replyLanguage) {
+                    "HINDI" -> "MANDATORY LANGUAGE: Reply ONLY in natural, simple Hindi. Use Devanagari script. Do not use English sentences. Keep common names and technical terms only when necessary. "
+                    "ENGLISH" -> "MANDATORY LANGUAGE: Reply ONLY in English. "
+                    else -> "LANGUAGE: Match the language and script used by the user. If the user writes Hindi or Hinglish, answer in Hindi/Hinglish, not English. "
+                }
+                val response = activeConversation.sendMessage(
+                    languageRule + "Follow this language rule strictly. User message: " + prompt
+                )
                 val answer = response.toString().trim()
                 if (answer.isEmpty()) {
                     error("Gemma ne khaali jawab diya. Ek baar phir poochho.")
