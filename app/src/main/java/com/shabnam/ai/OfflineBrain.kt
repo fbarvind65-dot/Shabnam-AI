@@ -65,11 +65,11 @@ class OfflineBrain(context: Context) {
                 candidateConversation = createdEngine.createConversation(
                     ConversationConfig(
                         systemInstruction = Contents.of(
-                            "You are Shabnam, a helpful personal AI assistant. " +
-                            "Reply naturally and respectfully. Prefer simple Hindi or Hinglish " +
-                            "when the user writes Hindi or Hinglish; use English when they do. " +
-                            "Answer the actual question instead of repeating it. " +
-                            "Use simple language and be honest when you do not know something."
+                            "तुम्हारा नाम शबनम है। तुम एक मददगार निजी AI सहायक हो। " +
+                            "उपयोगकर्ता जिस भाषा में बात करे, उसी भाषा में जवाब दो। " +
+                            "हिंदी या हिंग्लिश में बात होने पर सरल, साफ हिंदी में देवनागरी लिपि का प्रयोग करो। " +
+                            "जब उपयोगकर्ता हिंदी में जवाब माँगे, तब अंग्रेज़ी वाक्य बिल्कुल मत लिखो। " +
+                            "सवाल का सीधा जवाब दो, सवाल को दोहराओ मत। अनजान बात पर ईमानदारी से बताओ।"
                         )
                     )
                 )
@@ -103,28 +103,58 @@ class OfflineBrain(context: Context) {
                     return@execute
                 }
 
-                // Remember an explicit language request for the rest of this conversation.
+                // Keep an explicit language choice for the current offline conversation.
                 val normalized = prompt.lowercase(java.util.Locale.ROOT)
                 if (normalized.contains("hindi me bolo") || normalized.contains("hindi mein bolo") ||
+                    normalized.contains("hindi me baat") || normalized.contains("hindi mein baat") ||
                     normalized.contains("speak hindi") || normalized.contains("reply in hindi") ||
-                    normalized.contains("hindi mein baat") || normalized.contains("hindi me baat")) {
+                    normalized.contains("हिंदी में बोलो") || normalized.contains("हिन्दी में बोलो") ||
+                    normalized.contains("हिंदी में बात") || normalized.contains("हिन्दी में बात")) {
                     replyLanguage = "HINDI"
                 } else if (normalized.contains("english me bolo") || normalized.contains("english mein bolo") ||
-                    normalized.contains("speak english") || normalized.contains("reply in english")) {
+                    normalized.contains("speak english") || normalized.contains("reply in english") ||
+                    normalized.contains("अंग्रेज़ी में बोलो") || normalized.contains("अंग्रेजी में बोलो")) {
                     replyLanguage = "ENGLISH"
+                } else if (replyLanguage == "AUTO" &&
+                    (prompt.any { it in '\\u0900'..'\\u097F' } ||
+                     listOf("kya", "kaise", "kyun", "hai", "hain", "bolo", "batao", "mera", "tumhara")
+                         .any { normalized.split(Regex("\\s+")).contains(it) })) {
+                    replyLanguage = "HINDI"
                 }
 
-                val languageRule = when (replyLanguage) {
-                    "HINDI" -> "MANDATORY LANGUAGE: Reply ONLY in natural, simple Hindi. Use Devanagari script. Do not use English sentences. Keep common names and technical terms only when necessary. "
-                    "ENGLISH" -> "MANDATORY LANGUAGE: Reply ONLY in English. "
-                    else -> "LANGUAGE: Match the language and script used by the user. If the user writes Hindi or Hinglish, answer in Hindi/Hinglish, not English. "
+                val response = when (replyLanguage) {
+                    "HINDI" -> activeConversation.sendMessage(
+                        "केवल सरल और स्वाभाविक हिंदी में, देवनागरी लिपि में उत्तर दो। " +
+                        "अंग्रेज़ी वाक्य या रोमन हिंदी का उपयोग मत करो। " +
+                        "यदि सवाल अंग्रेज़ी में हो, तब भी जवाब हिंदी में ही देना। " +
+                        "सवाल: " + prompt
+                    )
+                    "ENGLISH" -> activeConversation.sendMessage(
+                        "Reply only in clear, simple English. Question: " + prompt
+                    )
+                    else -> activeConversation.sendMessage(
+                        "Match the user's language. If the message is Hindi or Hinglish, answer in Hindi using Devanagari script. " +
+                        "Question: " + prompt
+                    )
                 }
-                val response = activeConversation.sendMessage(
-                    languageRule + "Follow this language rule strictly. User message: " + prompt
-                )
-                val answer = response.toString().trim()
+                var answer = response.toString().trim()
                 if (answer.isEmpty()) {
                     error("Gemma ne khaali jawab diya. Ek baar phir poochho.")
+                }
+
+                // A small model may ignore the first language instruction. Retry once,
+                // then never show an English-only answer while Hindi mode is selected.
+                if (replyLanguage == "HINDI" && !containsEnoughHindi(answer)) {
+                    val retry = activeConversation.sendMessage(
+                        "पिछला उत्तर हिंदी में नहीं था। इसे ठीक करो। " +
+                        "अब उपयोगकर्ता के सवाल का जवाब केवल देवनागरी हिंदी में दो। " +
+                        "एक भी अंग्रेज़ी वाक्य मत लिखो। सवाल: " + prompt
+                    ).toString().trim()
+                    if (containsEnoughHindi(retry)) {
+                        answer = retry
+                    } else {
+                        answer = "माफ़ कीजिए, यह छोटा ऑफलाइन मॉडल अभी इस सवाल का सही हिंदी जवाब नहीं बना पाया। कृपया सवाल सरल शब्दों में दोबारा पूछें।"
+                    }
                 }
                 main.post { callback.onReply(answer) }
             } catch (error: Exception) {
@@ -133,6 +163,12 @@ class OfflineBrain(context: Context) {
                 }
             }
         }
+    }
+
+    private fun containsEnoughHindi(text: String): Boolean {
+        val hindiLetters = text.count { it in '\\u0900'..'\\u097F' }
+        val latinLetters = text.count { it in 'A'..'Z' || it in 'a'..'z' }
+        return hindiLetters >= 2 && hindiLetters >= latinLetters
     }
 
     fun close() {
