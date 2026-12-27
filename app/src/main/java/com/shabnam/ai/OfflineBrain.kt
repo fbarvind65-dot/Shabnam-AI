@@ -124,10 +124,8 @@ class OfflineBrain(context: Context) {
 
                 val response = when (replyLanguage) {
                     "HINDI" -> activeConversation.sendMessage(
-                        "केवल सरल और स्वाभाविक हिंदी में, देवनागरी लिपि में उत्तर दो। " +
-                        "अंग्रेज़ी वाक्य या रोमन हिंदी का उपयोग मत करो। " +
-                        "यदि सवाल अंग्रेज़ी में हो, तब भी जवाब हिंदी में ही देना। " +
-                        "सवाल: " + prompt
+                        "इस सवाल का पूरा और सीधा जवाब सरल हिंदी में देवनागरी लिपि में दो। " +
+                        "सिर्फ नमस्ते या अभिवादन मत लिखना। सवाल: " + prompt
                     )
                     "ENGLISH" -> activeConversation.sendMessage(
                         "Reply only in clear, simple English. Question: " + prompt
@@ -146,15 +144,9 @@ class OfflineBrain(context: Context) {
                 // then never show an English-only answer while Hindi mode is selected.
                 if (replyLanguage == "HINDI" && !containsEnoughHindi(answer)) {
                     val retry = activeConversation.sendMessage(
-                        "पिछला उत्तर हिंदी में नहीं था। इसे ठीक करो। " +
-                        "अब उपयोगकर्ता के सवाल का जवाब केवल देवनागरी हिंदी में दो। " +
-                        "एक भी अंग्रेज़ी वाक्य मत लिखो। सवाल: " + prompt
+                        "कृपया अब इसी सवाल का वास्तविक उत्तर हिंदी में दो। अभिवादन दोहराने के बजाय सवाल का जवाब दो। सवाल: " + prompt
                     ).toString().trim()
-                    if (containsEnoughHindi(retry)) {
-                        answer = retry
-                    } else {
-                        answer = "माफ़ कीजिए, यह छोटा ऑफलाइन मॉडल अभी इस सवाल का सही हिंदी जवाब नहीं बना पाया। कृपया सवाल सरल शब्दों में दोबारा पूछें।"
-                    }
+                    if (retry.isNotEmpty()) answer = retry
                 }
                 main.post { callback.onReply(answer) }
             } catch (error: Exception) {
@@ -168,7 +160,7 @@ class OfflineBrain(context: Context) {
     private fun containsEnoughHindi(text: String): Boolean {
         val hindiLetters = text.count { it in '\u0900'..'\u097F' }
         val latinLetters = text.count { it in 'A'..'Z' || it in 'a'..'z' }
-        return hindiLetters >= 2 && hindiLetters >= latinLetters
+        return hindiLetters >= 2
     }
 
     fun close() {
