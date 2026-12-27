@@ -159,7 +159,11 @@ class OfflineBrain(context: Context) {
         }
     }
 
-    private fun cleanModelText(raw: String): String {\n        return raw.replace(Regex("(?<=[\\\\u0900-\\\\u097F])[-‐‑](?=[\\\\u0900-\\\\u097F])"), "").trim()\n    }\n\n    private fun containsEnoughHindi(text: String): Boolean {
+    private fun cleanModelText(raw: String): String {
+        return raw.replace(Regex("(?<=[\\u0900-\\u097F])[-‐‑](?=[\\u0900-\\u097F])"), "").trim()
+    }
+
+    private fun containsEnoughHindi(text: String): Boolean {
         val hindiLetters = text.count { it in '\u0900'..'\u097F' }
         val latinLetters = text.count { it in 'A'..'Z' || it in 'a'..'z' }
         return hindiLetters >= 2
