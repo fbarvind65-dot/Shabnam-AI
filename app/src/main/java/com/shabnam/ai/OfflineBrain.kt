@@ -65,11 +65,13 @@ class OfflineBrain(context: Context) {
                 candidateConversation = createdEngine.createConversation(
                     ConversationConfig(
                         systemInstruction = Contents.of(
-                            "तुम्हारा नाम शबनम है। तुम एक मददगार निजी AI सहायक हो। " +
-                            "उपयोगकर्ता जिस भाषा में बात करे, उसी भाषा में जवाब दो। " +
-                            "हिंदी या हिंग्लिश में बात होने पर सरल, साफ हिंदी में देवनागरी लिपि का प्रयोग करो। " +
-                            "जब उपयोगकर्ता हिंदी में जवाब माँगे, तब अंग्रेज़ी वाक्य बिल्कुल मत लिखो। " +
-                            "सवाल का सीधा जवाब दो, सवाल को दोहराओ मत। अनजान बात पर ईमानदारी से बताओ।"
+                            "तुम शबनम हो, एक मददगार AI सहायक। हर संदेश को ध्यान से समझकर उसका सही और पूरा जवाब दो। " +
+                            "हिंदी या हिंग्लिश संदेशों का जवाब स्वाभाविक, सरल हिंदी में देवनागरी लिपि में दो। " +
+                            "शब्दों को अक्षरों में मत बाँटो और अनावश्यक हाइफ़न मत लगाओ। " +
+                            "सवाल को दोहराने के बजाय सीधे उसका उत्तर दो। " +
+                            "उदाहरण: क्या हाल है? का जवाब: मैं ठीक हूँ, धन्यवाद। " +
+                            "क्या कर रही हो? का जवाब: मैं आपकी मदद के लिए तैयार हूँ। " +
+                            "उत्तर नहीं पता तो साफ बताओ।"
                         )
                     )
                 )
@@ -124,8 +126,8 @@ class OfflineBrain(context: Context) {
 
                 val response = when (replyLanguage) {
                     "HINDI" -> activeConversation.sendMessage(
-                        "इस सवाल का पूरा और सीधा जवाब सरल हिंदी में देवनागरी लिपि में दो। " +
-                        "सिर्फ नमस्ते या अभिवादन मत लिखना। सवाल: " + prompt
+                        "उपयोगकर्ता का सवाल: " + prompt + "\nइसका सीधा और पूरा जवाब सामान्य, स्वाभाविक हिंदी में दो। " +
+                        "सवाल को दोहराना मत। शब्दों को अक्षरों में मत तोड़ना और हाइफ़न मत लगाना।"
                     )
                     "ENGLISH" -> activeConversation.sendMessage(
                         "Reply only in clear, simple English. Question: " + prompt
@@ -135,7 +137,7 @@ class OfflineBrain(context: Context) {
                         "Question: " + prompt
                     )
                 }
-                var answer = response.toString().trim()
+                var answer = cleanModelText(response.toString())
                 if (answer.isEmpty()) {
                     error("Gemma ne khaali jawab diya. Ek baar phir poochho.")
                 }
@@ -146,7 +148,7 @@ class OfflineBrain(context: Context) {
                     val retry = activeConversation.sendMessage(
                         "कृपया अब इसी सवाल का वास्तविक उत्तर हिंदी में दो। अभिवादन दोहराने के बजाय सवाल का जवाब दो। सवाल: " + prompt
                     ).toString().trim()
-                    if (retry.isNotEmpty()) answer = retry
+                    if (retry.isNotEmpty()) answer = cleanModelText(retry)
                 }
                 main.post { callback.onReply(answer) }
             } catch (error: Exception) {
@@ -157,7 +159,7 @@ class OfflineBrain(context: Context) {
         }
     }
 
-    private fun containsEnoughHindi(text: String): Boolean {
+    private fun cleanModelText(raw: String): String {\n        return raw.replace(Regex("(?<=[\\\\u0900-\\\\u097F])[-‐‑](?=[\\\\u0900-\\\\u097F])"), "").trim()\n    }\n\n    private fun containsEnoughHindi(text: String): Boolean {
         val hindiLetters = text.count { it in '\u0900'..'\u097F' }
         val latinLetters = text.count { it in 'A'..'Z' || it in 'a'..'z' }
         return hindiLetters >= 2
