@@ -116,7 +116,7 @@ class OfflineBrain(context: Context) {
                     normalized.contains("अंग्रेज़ी में बोलो") || normalized.contains("अंग्रेजी में बोलो")) {
                     replyLanguage = "ENGLISH"
                 } else if (replyLanguage == "AUTO" &&
-                    (prompt.any { it in '\\u0900'..'\\u097F' } ||
+                    (prompt.any { it in '\u0900'..'\u097F' } ||
                      listOf("kya", "kaise", "kyun", "hai", "hain", "bolo", "batao", "mera", "tumhara")
                          .any { normalized.split(Regex("\\s+")).contains(it) })) {
                     replyLanguage = "HINDI"
@@ -166,7 +166,7 @@ class OfflineBrain(context: Context) {
     }
 
     private fun containsEnoughHindi(text: String): Boolean {
-        val hindiLetters = text.count { it in '\\u0900'..'\\u097F' }
+        val hindiLetters = text.count { it in '\u0900'..'\u097F' }
         val latinLetters = text.count { it in 'A'..'Z' || it in 'a'..'z' }
         return hindiLetters >= 2 && hindiLetters >= latinLetters
     }
