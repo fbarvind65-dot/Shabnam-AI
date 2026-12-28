@@ -87,14 +87,10 @@ class MainActivity : Activity() {
     private fun loadOfflineBrainIfAvailable() {
         val brain = OfflineBrain(this)
         offlineBrain = brain
-        if (!brain.hasModel()) {
-            offlineStatus.text = "Offline model not installed. Import the compatible .litertlm model once."
-            return
-        }
-        offlineStatus.text = "Offline model found. Loading Shabnam's offline brain…"
+        offlineStatus.text = "Shabnam ka local brain taiyar ho raha hai…"
         brain.load(object : OfflineBrain.Callback {
             override fun onReady() {
-                offlineStatus.text = "Offline Brain ready. Online fail hone par chat isi brain par switch hogi."
+                offlineStatus.text = "Shabnam ka apna local Brain ready hai. Internet ke bina bhi basic chat chalegi."
             }
             override fun onReply(text: String) {}
             override fun onError(message: String) {
@@ -196,19 +192,8 @@ class MainActivity : Activity() {
             setPadding(4, 6, 4, 4)
         }
         offlineStatus = TextView(this).apply {
-            text = "Offline model not installed. The compatible Gemma 3 1B int4 file is about 584 MB; use Wi-Fi and keep enough free storage."
+            text = "Shabnam ka apna local brain — kisi external AI model ki zaroorat nahi."
             setPadding(4, 4, 4, 4)
-        }
-        val getModelButton = Button(this).apply {
-            text = "Get Official Offline Model"
-            setOnClickListener {
-                offlineStatus.text = "Official model page opened. Review the model terms with a parent/guardian, then download the .litertlm file."
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://huggingface.co/litert-community/Gemma3-1B-IT/tree/main")))
-            }
-        }
-        val modelButton = Button(this).apply {
-            text = "Import Downloaded .litertlm Model"
-            setOnClickListener { chooseOfflineModel() }
         }
         offlineInput = EditText(this).apply {
             hint = "Offline Shabnam se baat karo"
@@ -225,8 +210,6 @@ class MainActivity : Activity() {
         }
         offlinePanel.addView(offlineTitle)
         offlinePanel.addView(offlineStatus)
-        offlinePanel.addView(getModelButton)
-        offlinePanel.addView(modelButton)
         offlinePanel.addView(offlineInput)
         offlinePanel.addView(sendButton)
         offlinePanel.addView(offlineReply)
@@ -287,75 +270,6 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
-    private fun chooseOfflineModel() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "*/*"
-        }
-        startActivityForResult(intent, REQUEST_MODEL)
-    }
-
-    @Deprecated("Use of startActivityForResult for compatibility with the current project")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQUEST_MODEL || resultCode != RESULT_OK) return
-        val uri: Uri = data?.data ?: return
-        try {
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } catch (_: SecurityException) {
-            // Some document providers grant temporary access only; the file is copied immediately.
-        }
-        offlineStatus.text = "Checking and copying the selected model…"
-        fileWorker.execute {
-            var staging: File? = null
-            try {
-                val displayName = contentResolver.query(
-                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
-                )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-                    ?: uri.lastPathSegment.orEmpty()
-                if (!displayName.endsWith(".litertlm", ignoreCase = true)) {
-                    throw IllegalArgumentException("Please select the Gemma .litertlm model file, not a .task or another file.")
-                }
-                val modelsDir = File(filesDir, "models").apply { mkdirs() }
-                staging = File(modelsDir, "shabnam-model-import.part")
-                if (staging.exists()) staging.delete()
-                val input = contentResolver.openInputStream(uri)
-                    ?: throw IllegalStateException("Could not open the selected model file.")
-                input.use { source -> FileOutputStream(staging).use { output -> source.copyTo(output) } }
-                if (staging.length() < MIN_MODEL_BYTES) {
-                    throw IllegalArgumentException("The selected file is too small to be Gemma 3 1B. Choose the approximately 584 MB .litertlm model.")
-                }
-                val target = File(modelsDir, "shabnam-gemma3-1b-it.litertlm")
-                val backup = File(modelsDir, "shabnam-gemma3-1b.previous")
-                if (backup.exists()) backup.delete()
-                if (target.exists() && !target.renameTo(backup)) {
-                    throw IllegalStateException("Could not safely replace the previous model. Free some storage and try again.")
-                }
-                if (!staging.renameTo(target)) {
-                    if (backup.exists()) backup.renameTo(target)
-                    throw IllegalStateException("Could not finish saving the model.")
-                }
-                backup.delete()
-                staging = null
-                runOnUiThread {
-                    offlineStatus.text = "Model saved (" + (target.length() / (1024L * 1024L)) + " MB). Loading Offline Brain…"
-                    offlineBrain?.close()
-                    offlineBrain = OfflineBrain(this)
-                    offlineBrain?.load(object : OfflineBrain.Callback {
-                        override fun onReady() {
-                            offlineStatus.text = "Offline Brain ready. Gemma is loaded on this phone; internet is not needed for offline chat."
-                        }
-                        override fun onReply(text: String) { offlineReply.text = text }
-                        override fun onError(message: String) { offlineStatus.text = "Offline model load error: $message" }
-                    })
-                }
-            } catch (error: Exception) {
-                staging?.delete()
-                runOnUiThread { offlineStatus.text = "Model import failed: " + (error.message ?: "Unknown error") }
-            }
-        }
-    }
-
     private fun sendOfflineMessage() {
         val prompt = offlineInput.text.toString().trim()
         if (prompt.isEmpty()) return
@@ -369,7 +283,7 @@ class MainActivity : Activity() {
                 offlineReply.text = message
             }
         }) ?: run {
-            offlineReply.text = "Pehle compatible offline model select aur load karo."
+            offlineReply.text = "Shabnam ka local Core abhi ready nahi hai. App ko dobara kholkar try karo."
         }
     }
 
@@ -418,8 +332,5 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    companion object {
-        private const val REQUEST_MODEL = 72
-        private const val MIN_MODEL_BYTES = 100L * 1024L * 1024L
-    }
+    companion object
 }
