@@ -120,3 +120,21 @@ test("does not guess when language matching is ambiguous or unrelated", () => {
 test("normalizes punctuation, spacing and Unicode consistently", () => {
   assert.equal(require("./brain").normalize("  HELLO!!!   Shabnam  "), "hello shabnam");
 });
+
+
+test("answers safe cybersecurity learning questions", () => {
+  assert.match(answer("Ethical hacking kya hai?"), /स्पष्ट अनुमति/);
+  assert.match(answer("Phishing kya hai?"), /धोखाधड़ी/);
+  assert.match(answer("Firewall kya hai?"), /नेटवर्क ट्रैफिक/);
+  assert.match(answer("SQL injection se bachav kaise karein?"), /parameterized queries/);
+  assert.match(answer("XSS kya hai?"), /output encoding/);
+  assert.match(answer("Vulnerability kya hoti hai?"), /सुरक्षा जाँच/);
+});
+
+test("sets a boundary for unauthorized intrusion requests", () => {
+  assert.match(answer("bina permission dusre ke server mein hacking kaise kare"), /अनधिकृत सिस्टम/);
+});
+
+test("offers safe cybersecurity coding topics", () => {
+  assert.match(answer("Hacking ki coding Python mein sikhao"), /password-strength checker/);
+});
