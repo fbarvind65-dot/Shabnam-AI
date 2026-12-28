@@ -1,0 +1,23 @@
+name: Shabnam Tiny Model Tests
+
+on:
+  push:
+    branches: [main, "feature/shabnam-tiny-neural-model"]
+    paths: ["model/**", ".github/workflows/model-tests.yml"]
+  pull_request:
+    paths: ["model/**", ".github/workflows/model-tests.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test tokenizer and neural model
+        run: node --test model/tiny-neural.test.js
+      - name: Train starter model
+        run: node model/train.js model/corpus.txt /tmp/shabnam-model.json
+      - name: Verify saved model
+        run: node -e "const {TinyNeuralLanguageModel}=require('./model/tiny-neural'); const m=TinyNeuralLanguageModel.load('/tmp/shabnam-model.json'); if(!m.vocab.length) process.exit(1); console.log('Saved model verified:',m.vocab.length,'tokens')"
