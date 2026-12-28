@@ -89,6 +89,8 @@ test("understands different Hindi and Hinglish phrasings for the same topic", ()
   assert.match(knowledgeReply("Bharat ka capital kya hai please"), /नई दिल्ली/);
   assert.match(knowledgeReply("India ki rajdhani kya h"), /नई दिल्ली/);
   assert.match(knowledgeReply("मुझे सूरज के बारे में समझाओ"), /सौरमंडल का तारा/);
+  assert.match(knowledgeReply("सूर्य के बारे में बताओ"), /सौरमंडल का तारा/);
+  assert.match(knowledgeReply("सूरज क्या होता है?"), /सौरमंडल का तारा/);
   assert.match(knowledgeReply("Can you tell me what the moon is?"), /प्राकृतिक उपग्रह/);
 });
 
