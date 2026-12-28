@@ -1,7 +1,7 @@
 const SHABNAM_IDENTITY = "Main Shabnam hoon, tumhari personal AI assistant.";
 
 const KNOWLEDGE = [
-  { keys: ["bharat ki rajdhani", "भारत की राजधानी", "india capital", "capital of india"], reply: "भारत की राजधानी नई दिल्ली है। यह देश की केंद्र सरकार और संसद का मुख्यालय भी है।" },
+  { keys: ["bharat ki rajdhani", "india ki rajdhani", "bharat ka capital", "india ka capital", "भारत की राजधानी", "india capital", "capital of india"], reply: "भारत की राजधानी नई दिल्ली है। यह देश की केंद्र सरकार और संसद का मुख्यालय भी है।" },
   { keys: ["suraj kya hai", "sun kya hai", "what is the sun"], reply: "सूरज हमारे सौरमंडल का तारा है। यह मुख्य रूप से हाइड्रोजन और हीलियम से बना है और अपने भीतर होने वाले नाभिकीय संलयन से प्रकाश और ऊष्मा देता है। पृथ्वी पर जीवन के लिए इसकी ऊर्जा बहुत महत्वपूर्ण है।" },
   { keys: ["chand kya hai", "moon kya hai", "what is the moon", "चाँद क्या है", "चंद्रमा क्या है"], reply: "चंद्रमा पृथ्वी का प्राकृतिक उपग्रह है। यह खुद रोशनी नहीं बनाता; सूरज की रोशनी इसकी सतह से परावर्तित होकर हमें दिखाई देती है। इसकी कलाएँ पृथ्वी, चंद्रमा और सूरज की बदलती स्थिति के कारण दिखती हैं।" },
   { keys: ["pani ka chakra", "water cycle", "वर्षा कैसे होती", "barish kaise hoti", "how rain forms"], reply: "सूरज की गर्मी से समुद्र, नदियों और मिट्टी का पानी भाप बनकर ऊपर उठता है। ठंडी हवा में यह भाप छोटी बूंदों वाले बादल बनाती है। बूंदें बड़ी और भारी होने पर बारिश के रूप में गिरती हैं। इस प्रक्रिया को जल चक्र कहते हैं।" },
@@ -68,7 +68,7 @@ const STOP_WORDS = new Set([
 
 const WORD_ALIASES = new Map(Object.entries({
   "btao": "batao", "btana": "batana", "bta": "batao", "plz": "please",
-  "kyaa": "kya", "kia": "kya", "kiya": "kya", "h": "hai", "he": "hai",
+  "kyaa": "kya", "h": "hai", "he": "hai",
   "hain": "hai", "ho": "hai", "hu": "hoon", "hun": "hoon", "mai": "main",
   "me": "mein", "m": "main", "mujhe": "mujhe", "samjhao": "samjhana",
   "samjha": "samjhana", "smjhao": "samjhana", "smjha": "samjhana",
