@@ -15,9 +15,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Test tokenizer and neural model
+      - name: Test tokenizer and first neural model
         run: node --test model/tiny-neural.test.js
+      - name: Test two-character context model
+        run: node --test model/context-neural.test.js
       - name: Train starter model
         run: node model/train.js model/corpus.txt /tmp/shabnam-model.json
-      - name: Verify saved model
-        run: node -e "const {TinyNeuralLanguageModel}=require('./model/tiny-neural'); const m=TinyNeuralLanguageModel.load('/tmp/shabnam-model.json'); if(!m.vocab.length) process.exit(1); console.log('Saved model verified:',m.vocab.length,'tokens')"
+      - name: Train context model
+        run: node model/train-context.js model/corpus.txt /tmp/shabnam-context-model.json
+      - name: Verify saved models
+        run: |
+          node -e "const {TinyNeuralLanguageModel}=require('./model/tiny-neural'); const m=TinyNeuralLanguageModel.load('/tmp/shabnam-model.json'); if(!m.vocab.length) process.exit(1); console.log('Tiny model verified:',m.vocab.length,'tokens')"
+          node -e "const {ContextNeuralLanguageModel}=require('./model/context-neural'); const m=ContextNeuralLanguageModel.load('/tmp/shabnam-context-model.json'); if(!m.vocab.length) process.exit(1); console.log('Context model verified:',m.vocab.length,'tokens')"
