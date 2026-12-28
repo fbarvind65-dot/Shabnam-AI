@@ -4,12 +4,20 @@ on:
   push:
     branches:
       - shabnam-independent-brain-v1
+      - main
+    paths:
+      - "api/brain.js"
+      - "api/brain.test.js"
+      - "api/chat.js"
+      - ".github/workflows/test-brain.yml"
   pull_request:
     branches:
+      - main
       - fix/offline-brain-runtime
     paths:
       - "api/brain.js"
       - "api/brain.test.js"
+      - "api/chat.js"
       - ".github/workflows/test-brain.yml"
 
 jobs:
@@ -22,5 +30,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check API syntax
+        run: node --check api/chat.js
       - name: Run Brain Engine tests
         run: node --test api/brain.test.js
