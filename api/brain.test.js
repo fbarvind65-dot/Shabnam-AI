@@ -64,3 +64,22 @@ test("uses previous question for a short follow-up", () => {
   ];
   assert.match(answer("और बताओ", [], conversation), /नई दिल्ली/);
 });
+
+test("answers expanded science questions in Hindi and English", () => {
+  assert.match(knowledgeReply("गुरुत्वाकर्षण क्या है?"), /आकर्षण बल/);
+  assert.match(knowledgeReply("What is DNA?"), /आनुवंशिक जानकारी/);
+  assert.match(knowledgeReply("ध्वनि कैसे चलती है?"), /निर्वात/);
+  assert.match(knowledgeReply("How many bones in adult human?"), /206/);
+});
+
+test("answers expanded India and geography questions", () => {
+  assert.match(knowledgeReply("भारत में कितने राज्य हैं?"), /28 राज्य और 8 केंद्र शासित प्रदेश/);
+  assert.match(knowledgeReply("What is the largest ocean?"), /प्रशांत महासागर/);
+  assert.match(knowledgeReply("भारत का संविधान कब लागू हुआ?"), /26 जनवरी 1950/);
+});
+
+test("answers expanded computer and maths questions", () => {
+  assert.match(knowledgeReply("RAM क्या है?"), /अस्थायी कार्यशील मेमोरी/);
+  assert.match(knowledgeReply("What is an algorithm?"), /क्रमबद्ध चरणों/);
+  assert.match(knowledgeReply("प्रतिशत क्या है?"), /प्रति सौ/);
+});
