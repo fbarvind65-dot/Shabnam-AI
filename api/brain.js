@@ -203,6 +203,7 @@ function knowledgeReply(text) {
 
 function cybersecurityReply(text) {
   const q = normalize(text);
+  if (/(python.*security|security.*python|साइबर.*कोड|हैकिंग.*कोड|coding.*hacking|हैकिंग की कोडिंग)/i.test(q)) return "मैं Python और JavaScript में सुरक्षा-जाँच के सुरक्षित प्रोग्राम समझाने और लिखने में मदद कर सकती हूँ—जैसे password-strength checker, log analyzer और अपने प्रोजेक्ट का input validator। पहले काम और उसका अधिकृत दायरा बताओ।";
   if (/(hacking|hacker|हैकिंग|हैकर|ethical hacking|साइबर सुरक्षा|cybersecurity)/i.test(q)) {
     if (/(illegal|bina permission|अनुमति के बिना|dusre ke server|किसी दूसरे के सिस्टम|घुसपैठ)/i.test(q)) {
       return "मैं अनधिकृत सिस्टम में घुसपैठ या नुकसान पहुँचाने के निर्देश नहीं दूँगी। लेकिन उसी तकनीक का सुरक्षित सिद्धांत, जोखिम और अपने लैब या अनुमति वाले सिस्टम की सुरक्षा जाँच समझा सकती हूँ।";
@@ -218,7 +219,6 @@ function cybersecurityReply(text) {
   if (/(port kya hai|port scanning|port scanner|पोर्ट स्कैन)/i.test(q)) return "Network port किसी डिवाइस पर किसी सेवा का तार्किक दरवाज़ा होता है। Port inventory केवल अपने डिवाइस या स्पष्ट अनुमति वाले लैब पर करें; अनजान सार्वजनिक सिस्टम को स्कैन न करें।";
   if (/(vulnerability|कमजोरी|कमज़ोरी|सुरक्षा खामी)/i.test(q)) return "Vulnerability सॉफ्टवेयर या कॉन्फ़िगरेशन की ऐसी कमजोरी है जिसका गलत फायदा उठाया जा सकता है। सुरक्षित प्रक्रिया है: अनुमति और दायरा तय करना, अपडेट/कॉन्फ़िगरेशन जाँचना, जोखिम दर्ज करना और सुधार के बाद दोबारा जाँचना।";
   if (/(password checker|पासवर्ड चेकर|मजबूत पासवर्ड)/i.test(q)) return "Password checker पासवर्ड की लंबाई और आम कमजोर पैटर्न जाँच सकता है। पासवर्ड को किसी सर्वर पर भेजे बिना डिवाइस पर जाँचें; असली पासवर्ड चैट में कभी साझा न करें।";
-  if (/(python.*security|security.*python|साइबर.*कोड|हैकिंग.*कोड|coding.*hacking|हैकिंग की कोडिंग)/i.test(q)) return "मैं Python और JavaScript में सुरक्षा-जाँच के सुरक्षित प्रोग्राम समझाने और लिखने में मदद कर सकती हूँ—जैसे password-strength checker, log analyzer और अपने प्रोजेक्ट का input validator। पहले काम और उसका अधिकृत दायरा बताओ।";
   return null;
 }
 
