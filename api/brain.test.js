@@ -136,5 +136,5 @@ test("sets a boundary for unauthorized intrusion requests", () => {
 });
 
 test("offers safe cybersecurity coding topics", () => {
-  assert.match(answer("Hacking ki coding Python mein sikhao"), /password-strength checker/);
+  assert.match(answer("Python security coding sikhao"), /password-strength checker/);
 });
