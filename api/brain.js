@@ -123,7 +123,7 @@ function languageQueryTerms(value) {
 
 function arithmeticReply(text) {
   const compact = String(text).replace(/,/g, "").trim();
-  const hindiAdd = compact.match(/(-?\d+(?:\.\d+)?)\s*(?:में|me)\s*(-?\d+(?:\.\d+)?)\s*(?:जोड़ें|जोड़ो|जोड़|joden|jodo|jod|jama karein|add)\b?/i);\n  if (hindiAdd) return "जवाब: " + (Number(hindiAdd[1]) + Number(hindiAdd[2]));\n  const match = compact.match(/(?:^|[^\d.])(-?\d+(?:\.\d+)?)\s*([+*/%-])\s*(-?\d+(?:\.\d+)?)(?:[^\d.]|$)/);
+  const hindiAdd = compact.match(/(-?\d+(?:\.\d+)?)\s*(?:में|me)\s*(-?\d+(?:\.\d+)?)\s*(?:जोड़ें|जोड़ो|जोड़|joden|jodo|jod|jama karein|add)/i);\n  if (hindiAdd) return "जवाब: " + (Number(hindiAdd[1]) + Number(hindiAdd[2]));\n  const match = compact.match(/(?:^|[^\d.])(-?\d+(?:\.\d+)?)\s*([+*/%-])\s*(-?\d+(?:\.\d+)?)(?:[^\d.]|$)/);
   if (!match) return null;
   const a = Number(match[1]);
   const b = Number(match[3]);
