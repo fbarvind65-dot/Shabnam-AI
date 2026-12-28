@@ -107,7 +107,11 @@ function answer(text, memories = [], conversation = []) {
     return SHABNAM_IDENTITY + " मेरा जवाब देने वाला Core Shabnam के अपने कोड पर चलता है।";
   }
 
-  if (/(gemini|cloudflare|google ai)/.test(q)) {\n    return "नहीं। इस संस्करण में Shabnam अपने Core के कोड से जवाब देती है; कोई बाहरी AI सेवा जवाब बनाने के लिए कॉल नहीं होती।";\n  }\n\n  if (/(tum kya kar sakti|kya kar sakte|help|madad|क्या कर सकती|मदद करोगी)/.test(q)) {
+  if (/(gemini|cloudflare|google ai)/.test(q)) {
+    return "नहीं। इस संस्करण में Shabnam अपने Core के कोड से जवाब देती है; कोई बाहरी AI सेवा जवाब बनाने के लिए कॉल नहीं होती।";
+  }
+
+  if (/(tum kya kar sakti|kya kar sakte|help|madad|क्या कर सकती|मदद करोगी)/.test(q)) {
     return "मैं बातचीत, सामान्य जानकारी, सरल गणना, तुम्हारी सेव की गई यादें और Shabnam ऐप से जुड़े सवालों में मदद कर सकती हूँ। मेरी जानकारी अभी सीमित है; जिस बात का भरोसेमंद जवाब नहीं होगा, वहाँ मैं साफ बताऊँगी।";
   }
 
