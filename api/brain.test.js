@@ -10,12 +10,12 @@ test("answers basic arithmetic without eval", () => {
   assert.equal(arithmeticReply("25 + 17 kitna hai?"), "जवाब: 42");
   assert.equal(arithmeticReply("8 / 0"), "शून्य से भाग नहीं कर सकते।");
   assert.equal(arithmeticReply("17 % 5"), "जवाब: 2");
-  assert.equal(arithmeticReply("25 - 17"), "जवाब: 8");
+  assert.equal(arithmeticReply("25 - 17"), "जवाब: 8");\n  assert.equal(arithmeticReply("25 में 17 जोड़ें"), "जवाब: 42");
 });
 
 test("identifies itself as Shabnam and its own code", () => {
   assert.match(answer("Tumhara naam kya hai?"), /Shabnam/);
-  assert.match(answer("Tumhara naam kya hai?"), /अपने कोड/);
+  assert.match(answer("Tumhara naam kya hai?"), /अपने कोड/);\n  assert.match(answer("तुम कौन हो और तुम्हें किसने बनाया है?"), /Shabnam AI प्रोजेक्ट/);
 });
 
 test("explains supported abilities honestly", () => {
@@ -34,7 +34,7 @@ test("retrieves a relevant saved memory", () => {
 });
 
 test("answers known general knowledge from its own knowledge base", () => {
-  assert.match(knowledgeReply("भारत की राजधानी क्या है?"), /नई दिल्ली/);
+  assert.match(knowledgeReply("भारत की राजधानी क्या है?"), /नई दिल्ली/);\n  assert.match(knowledgeReply("पानी का रासायनिक सूत्र क्या है?"), /H₂O/);
   assert.match(knowledgeReply("Explain how rain forms"), /सूरज की गर्मी/);
   assert.match(knowledgeReply("चाँद क्या है?"), /प्राकृतिक उपग्रह/);
 });
