@@ -206,9 +206,9 @@ function answer(text, memories = [], conversation = []) {
   if (!q) return "अपना सवाल लिखो, मैं समझने की कोशिश करूँगी।";
 
   // Answer each clearly separated question instead of silently handling only the last topic.
-  const parts = String(text).split(/(?<=[?।!])\\s+/u).map((part) => part.trim()).filter(Boolean);
+  const parts = String(text).split(/(?<=[?।!])\s+/u).map((part) => part.trim()).filter(Boolean);
   if (parts.length > 1) {
-    return parts.map((part) => answer(part, memories, conversation)).join("\\n\\n");
+    return parts.map((part) => answer(part, memories, conversation)).join("\n\n");
   }
 
   const math = arithmeticReply(text);
