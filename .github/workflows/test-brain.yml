@@ -1,0 +1,26 @@
+name: Shabnam Brain Engine Tests
+
+on:
+  push:
+    branches:
+      - shabnam-independent-brain-v1
+  pull_request:
+    branches:
+      - fix/offline-brain-runtime
+    paths:
+      - "api/brain.js"
+      - "api/brain.test.js"
+      - ".github/workflows/test-brain.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Brain Engine tests
+        run: node --test api/brain.test.js
