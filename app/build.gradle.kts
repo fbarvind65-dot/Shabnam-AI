@@ -28,6 +28,4 @@ kotlin {
 }
 
 dependencies {
-    // On-device language model runtime; model weights are downloaded separately.
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.1")
 }
