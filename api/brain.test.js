@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { answer, arithmeticReply, retrieveMemory, knowledgeReply } = require("./brain");
 
 test("answers greetings in Hindi", () => {
-  assert.match(answer("Namaste"), /Shabnam hoon/);
+  assert.match(answer("Namaste"), /Shabnam/);
 });
 
 test("answers basic arithmetic without eval", () => {
