@@ -1,8 +1,8 @@
 const SHABNAM_IDENTITY = "Main Shabnam hoon, tumhari personal AI assistant.";
 
 const KNOWLEDGE = [
-  { keys: ["bharat ki rajdhani", "भारत की राजधानी", "india capital", "capital of india"], reply: "भारत की राजधानी नई दिल्ली है। यह देश की केंद्र सरकार और संसद का मुख्यालय भी है।" },
-  { keys: ["suraj kya hai", "sun kya hai", "what is the sun"], reply: "सूरज हमारे सौरमंडल का तारा है। यह मुख्य रूप से हाइड्रोजन और हीलियम से बना है और अपने भीतर होने वाले नाभिकीय संलयन से प्रकाश और ऊष्मा देता है। पृथ्वी पर जीवन के लिए इसकी ऊर्जा बहुत महत्वपूर्ण है।" },
+  { keys: ["bharat ki rajdhani", "india ki rajdhani", "bharat ka capital", "india ka capital", "भारत की राजधानी", "india capital", "capital of india"], reply: "भारत की राजधानी नई दिल्ली है। यह देश की केंद्र सरकार और संसद का मुख्यालय भी है।" },
+  { keys: ["suraj kya hai", "sun kya hai", "what is the sun", "सूरज", "सूर्य", "सूरज क्या है", "सूरज क्या होता है", "सूर्य क्या है", "सूरज के बारे में", "सूर्य के बारे में"], reply: "सूरज हमारे सौरमंडल का तारा है। यह मुख्य रूप से हाइड्रोजन और हीलियम से बना है और अपने भीतर होने वाले नाभिकीय संलयन से प्रकाश और ऊष्मा देता है। पृथ्वी पर जीवन के लिए इसकी ऊर्जा बहुत महत्वपूर्ण है।" },
   { keys: ["chand kya hai", "moon kya hai", "what is the moon", "चाँद क्या है", "चंद्रमा क्या है"], reply: "चंद्रमा पृथ्वी का प्राकृतिक उपग्रह है। यह खुद रोशनी नहीं बनाता; सूरज की रोशनी इसकी सतह से परावर्तित होकर हमें दिखाई देती है। इसकी कलाएँ पृथ्वी, चंद्रमा और सूरज की बदलती स्थिति के कारण दिखती हैं।" },
   { keys: ["pani ka chakra", "water cycle", "वर्षा कैसे होती", "barish kaise hoti", "how rain forms"], reply: "सूरज की गर्मी से समुद्र, नदियों और मिट्टी का पानी भाप बनकर ऊपर उठता है। ठंडी हवा में यह भाप छोटी बूंदों वाले बादल बनाती है। बूंदें बड़ी और भारी होने पर बारिश के रूप में गिरती हैं। इस प्रक्रिया को जल चक्र कहते हैं।" },
   { keys: ["prithvi kya hai", "earth kya hai", "what is earth"], reply: "पृथ्वी सूरज से तीसरा ग्रह है। इसकी सतह पर तरल पानी, उपयुक्त तापमान और जीवन के लिए जरूरी वातावरण मौजूद है। पृथ्वी अपनी धुरी पर घूमती है, जिससे दिन और रात होते हैं; सूरज की परिक्रमा से साल बनता है।" },
@@ -20,7 +20,7 @@ const KNOWLEDGE = [
   { keys: ["light ki speed", "speed of light", "प्रकाश की गति"], reply: "निर्वात में प्रकाश की गति लगभग 299,792 किलोमीटर प्रति सेकंड होती है। इसे अक्सर लगभग 3 लाख किलोमीटर प्रति सेकंड कहा जाता है।" },
   { keys: ["plants oxygen kaise banate", "how plants make oxygen", "पौधे ऑक्सीजन कैसे बनाते"], reply: "प्रकाश संश्लेषण के दौरान पौधे पानी और कार्बन डाइऑक्साइड का उपयोग करते हैं। इस प्रक्रिया में ऑक्सीजन उप-उत्पाद के रूप में बाहर निकलती है।" }
 ,
-  { keys: ["gravity kya hai","गुरुत्वाकर्षण क्या है","what is gravity"], reply: "गुरुत्वाकर्षण वह आकर्षण बल है जो द्रव्यमान वाली वस्तुओं के बीच काम करता है। पृथ्वी का गुरुत्वाकर्षण हमें सतह पर रखता है और वस्तुओं को नीचे गिराता है।" },
+  { keys: ["gravity kya hai","guruttvakarshan kya hai","गुरुत्वाकर्षण क्या है","what is gravity"], reply: "गुरुत्वाकर्षण वह आकर्षण बल है जो द्रव्यमान वाली वस्तुओं के बीच काम करता है। पृथ्वी का गुरुत्वाकर्षण हमें सतह पर रखता है और वस्तुओं को नीचे गिराता है।" },
   { keys: ["atom kya hai","परमाणु क्या है","what is an atom"], reply: "परमाणु पदार्थ की मूल रासायनिक इकाई है। इसके केंद्र में प्रोटॉन और न्यूट्रॉन वाला नाभिक होता है और उसके आसपास इलेक्ट्रॉन पाए जाते हैं।" },
   { keys: ["molecule kya hai","अणु क्या है","what is a molecule"], reply: "अणु दो या अधिक परमाणुओं के रासायनिक बंध से बना कण है। पानी का एक अणु दो हाइड्रोजन और एक ऑक्सीजन परमाणु से बनता है; इसका सूत्र H₂O है।" },
   { keys: ["force kya hai","बल क्या है","what is force"], reply: "बल धक्का या खिंचाव है जो किसी वस्तु की गति, दिशा या आकार बदल सकता है। बल की SI इकाई न्यूटन है।" },
@@ -66,16 +66,59 @@ const STOP_WORDS = new Set([
   "मुझे", "और", "एक", "के", "लिए", "कैसे"
 ]);
 
+const WORD_ALIASES = new Map(Object.entries({
+  "btao": "batao", "btana": "batana", "bta": "batao", "plz": "please",
+  "kyaa": "kya", "h": "hai", "he": "hai",
+  "hain": "hai", "ho": "hai", "hu": "hoon", "hun": "hoon", "mai": "main",
+  "me": "mein", "m": "main", "mujhe": "mujhe", "samjhao": "samjhana",
+  "samjha": "samjhana", "smjhao": "samjhana", "smjha": "samjhana",
+  "btao": "batao", "kese": "kaise", "kaise": "kaise", "kyu": "kyon",
+  "q": "kyon", "kyo": "kyon", "kon": "kaun", "koun": "kaun",
+  "rajdhani": "rajdhani", "capital": "capital", "explain": "samjhana",
+  "describe": "samjhana", "meaning": "matlab", "matlab": "matlab"
+}));
+
 function normalize(value) {
   return String(value || "")
+    .normalize("NFKC")
     .toLocaleLowerCase("hi-IN")
+    .replace(/[़॒॑]/g, "")
     .replace(/[!?.,;:()[\]{}"'’“”]+/g, " ")
+    .replace(/([a-z])\1{2,}/g, "$1$1")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .split(" ")
+    .map((word) => WORD_ALIASES.get(word) || word)
+    .join(" ");
 }
 
 function tokenize(value) {
   return normalize(value).split(" ").filter((word) => word.length > 1 && !STOP_WORDS.has(word));
+}
+
+function editDistanceAtMostOne(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 5) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  if (i < a.length || j < b.length) edits++;
+  return edits <= 1;
+}
+
+function languageQueryTerms(value) {
+  const ignored = new Set([
+    "please", "tell", "me", "can", "you", "could", "would", "kindly",
+    "explain", "describe", "about", "something", "little", "more",
+    "mujhe", "zara", "kripya", "thoda", "thodi", "bhi", "to", "na",
+    "batao", "batana", "samjhana", "karo", "kijiye", "hain", "hai"
+  ]);
+  return tokenize(value).filter((word) => !ignored.has(word));
 }
 
 function arithmeticReply(text) {
@@ -130,13 +173,28 @@ function knowledgeReply(text) {
   }
   if (best) return best.item.reply;
 
-  const words = new Set(tokenize(q));
-  let ranked = KNOWLEDGE.map((item) => {
-    const keys = item.keys.flatMap(tokenize);
-    const score = keys.reduce((sum, word) => sum + (words.has(word) ? 1 : 0), 0);
-    return { item, score };
+  // Match the topic even when the user changes sentence order or adds polite wording.
+  const words = languageQueryTerms(q);
+  const ranked = KNOWLEDGE.map((item) => {
+    let bestScore = 0;
+    for (const key of item.keys) {
+      const terms = languageQueryTerms(key);
+      if (!terms.length) continue;
+      const matched = terms.filter((term) =>
+        words.some((word) => word === term || editDistanceAtMostOne(word, term))
+      ).length;
+      const coverage = matched / terms.length;
+      const queryCoverage = matched / Math.max(1, words.length);
+      const score = coverage * 0.7 + queryCoverage * 0.3;
+      if (score > bestScore) bestScore = score;
+    }
+    return { item, score: bestScore };
   }).sort((a, b) => b.score - a.score);
-  if (ranked[0]?.score >= 2 && ranked[0].score > ranked[1]?.score) return ranked[0].item.reply;
+
+  if (ranked[0]?.score >= 0.68 &&
+      (ranked.length === 1 || ranked[0].score - ranked[1].score >= 0.12)) {
+    return ranked[0].item.reply;
+  }
   return null;
 }
 
