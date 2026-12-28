@@ -6,6 +6,10 @@ on:
     paths:
       - "api/**"
       - ".github/workflows/brain-tests.yml"
+  pull_request:
+    paths:
+      - "api/**"
+      - ".github/workflows/brain-tests.yml"
 
 jobs:
   test:
