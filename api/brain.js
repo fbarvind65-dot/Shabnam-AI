@@ -22,7 +22,8 @@ const KNOWLEDGE = [
 ,
   { keys: ["gravity kya hai","guruttvakarshan kya hai","गुरुत्वाकर्षण क्या है","what is gravity"], reply: "गुरुत्वाकर्षण वह आकर्षण बल है जो द्रव्यमान वाली वस्तुओं के बीच काम करता है। पृथ्वी का गुरुत्वाकर्षण हमें सतह पर रखता है और वस्तुओं को नीचे गिराता है।" },
   { keys: ["atom kya hai","परमाणु क्या है","what is an atom"], reply: "परमाणु पदार्थ की मूल रासायनिक इकाई है। इसके केंद्र में प्रोटॉन और न्यूट्रॉन वाला नाभिक होता है और उसके आसपास इलेक्ट्रॉन पाए जाते हैं।" },
-  { keys: ["pani ka rasayanik sutra", "pani ka formula", "water formula", "chemical formula of water", "पानी का रासायनिक सूत्र", "पानी का सूत्र", "जल का रासायनिक सूत्र"], reply: "पानी का रासायनिक सूत्र H₂O है। इसके एक अणु में दो हाइड्रोजन परमाणु और एक ऑक्सीजन परमाणु होता है।" },\n  { keys: ["molecule kya hai","अणु क्या है","what is a molecule"], reply: "अणु दो या अधिक परमाणुओं के रासायनिक बंध से बना कण है। पानी का एक अणु दो हाइड्रोजन और एक ऑक्सीजन परमाणु से बनता है; इसका सूत्र H₂O है।" },
+  { keys: ["pani ka rasayanik sutra", "pani ka formula", "water formula", "chemical formula of water", "पानी का रासायनिक सूत्र", "पानी का सूत्र", "जल का रासायनिक सूत्र"], reply: "पानी का रासायनिक सूत्र H₂O है। इसके एक अणु में दो हाइड्रोजन परमाणु और एक ऑक्सीजन परमाणु होता है।" },
+  { keys: ["molecule kya hai","अणु क्या है","what is a molecule"], reply: "अणु दो या अधिक परमाणुओं के रासायनिक बंध से बना कण है। पानी का एक अणु दो हाइड्रोजन और एक ऑक्सीजन परमाणु से बनता है; इसका सूत्र H₂O है।" },
   { keys: ["force kya hai","बल क्या है","what is force"], reply: "बल धक्का या खिंचाव है जो किसी वस्तु की गति, दिशा या आकार बदल सकता है। बल की SI इकाई न्यूटन है।" },
   { keys: ["energy kya hai","ऊर्जा क्या है","what is energy"], reply: "ऊर्जा काम करने की क्षमता है। इसके कई रूप हैं, जैसे गतिज, स्थितिज, ऊष्मीय, रासायनिक, विद्युत और प्रकाश ऊर्जा। ऊर्जा एक रूप से दूसरे रूप में बदल सकती है।" },
   { keys: ["electricity kya hai","बिजली क्या है","what is electricity"], reply: "बिजली विद्युत आवेश और उसके प्रवाह से जुड़ी घटनाओं का नाम है। तार में आवेश का व्यवस्थित प्रवाह विद्युत धारा कहलाता है।" },
@@ -123,7 +124,9 @@ function languageQueryTerms(value) {
 
 function arithmeticReply(text) {
   const compact = String(text).replace(/,/g, "").trim();
-  const hindiAdd = compact.match(/(-?\d+(?:\.\d+)?)\s*(?:में|me)\s*(-?\d+(?:\.\d+)?)\s*(?:जोड़ें|जोड़ो|जोड़|joden|jodo|jod|jama karein|add)/i);\n  if (hindiAdd) return "जवाब: " + (Number(hindiAdd[1]) + Number(hindiAdd[2]));\n  const match = compact.match(/(?:^|[^\d.])(-?\d+(?:\.\d+)?)\s*([+*/%-])\s*(-?\d+(?:\.\d+)?)(?:[^\d.]|$)/);
+  const hindiAdd = compact.match(/(-?\d+(?:\.\d+)?)\s*(?:में|me)\s*(-?\d+(?:\.\d+)?)\s*(?:जोड़ें|जोड़ो|जोड़|joden|jodo|jod|jama karein|add)/i);
+  if (hindiAdd) return "जवाब: " + (Number(hindiAdd[1]) + Number(hindiAdd[2]));
+  const match = compact.match(/(?:^|[^\d.])(-?\d+(?:\.\d+)?)\s*([+*/%-])\s*(-?\d+(?:\.\d+)?)(?:[^\d.]|$)/);
   if (!match) return null;
   const a = Number(match[1]);
   const b = Number(match[3]);
@@ -201,6 +204,12 @@ function knowledgeReply(text) {
 function answer(text, memories = [], conversation = []) {
   const q = normalize(text);
   if (!q) return "अपना सवाल लिखो, मैं समझने की कोशिश करूँगी।";
+
+  // Answer each clearly separated question instead of silently handling only the last topic.
+  const parts = String(text).split(/(?<=[?।!])\s+/u).map((part) => part.trim()).filter(Boolean);
+  if (parts.length > 1) {
+    return parts.map((part) => answer(part, memories, conversation)).join("\n\n");
+  }
 
   const math = arithmeticReply(text);
   if (math) return math;
