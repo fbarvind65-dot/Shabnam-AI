@@ -1,4 +1,4 @@
-const { answer } = require("./brain");
+const { answer, needsLanguageModel } = require("./brain");
 
 const MAX_MESSAGE_LENGTH = 1800;
 const MAX_MESSAGES = 12;
@@ -63,8 +63,10 @@ module.exports = async function handler(req, res) {
     : [];
 
   try {
-    const reply = answer(messages[messages.length - 1].content, memories);
-    return res.status(200).json({ reply, engine: "shabnam-coded-brain-v1" });
+    const latestText = messages[messages.length - 1].content;
+    const reply = answer(latestText, memories);
+    const needsModel = needsLanguageModel(latestText);
+    return res.status(200).json({ reply, needsModel, engine: "shabnam-coded-brain-v1" });
   } catch (error) {
     console.error("Shabnam Brain Engine error:", error && error.message);
     return res.status(500).json({ error: "Shabnam Brain Engine mein internal error aaya." });
