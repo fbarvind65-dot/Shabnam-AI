@@ -564,8 +564,12 @@ async function sendMessage(text) {
     if (location.hostname.endsWith("github.io")) {
       throw new Error("AI chat GitHub Pages par nahi chal sakti. Shabnam AI ko Vercel par deploy karna baaki hai.");
     }
-    const response = await fetch("/api/chat", {
+    const apiUrl = new URL("/api/chat", window.location.origin);
+    const response = await fetch(apiUrl.toString(), {
       method: "POST",
+      mode: "same-origin",
+      credentials: "same-origin",
+      cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: conversation, memories: savedMemories.map(({ category, text }) => ({ category, text })).slice(0, 50) })
     });
@@ -573,6 +577,22 @@ async function sendMessage(text) {
     if (!response.ok) throw new Error(data.error || "AI server se jawab nahi mila.");
     if (typeof data.reply !== "string" || !data.reply.trim()) {
       throw new Error("AI ka jawab khaali aaya. Dobara try karo.");
+    }
+    if (data.needsModel && window.ShabnamNative) {
+      $("voiceStatus").textContent = "Coded Brain ne sawaal Gemma Offline Brain ko bheja…";
+      try {
+        const modelReply = await askNativeOffline(clean);
+        addMessage(modelReply.trim(), "assistant");
+        setMood("Friendly", "Shabnam Gemma model se jawab de rahi hai.");
+        $("voiceStatus").textContent = "Independent Gemma model se jawab mila.";
+        speak(modelReply.trim());
+        return;
+      } catch (offlineError) {
+        addMessage("Is sawaal ke liye Offline Gemma model ready nahi hai: " + (offlineError.message || "model unavailable"), "assistant");
+        setMood("Waiting", "Offline model ko load karna baaki hai.");
+        $("voiceStatus").textContent = "Brain panel mein Gemma model import/load karo.";
+        return;
+      }
     }
     addMessage(data.reply.trim(), "assistant");
     setMood("Friendly", "Yahin hoon, baat karte hain.");

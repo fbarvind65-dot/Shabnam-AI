@@ -1,24 +1,40 @@
 # Shabnam AI
 
-A mobile-friendly personal assistant interface with a Three.js GLB avatar and a server-side AI chat endpoint.
+Shabnam AI is a mobile-friendly personal assistant with a Three.js avatar, an Android WebView shell, voice input, chat history, and an optional on-device Gemma 3 1B model.
 
-## Features
-- Loads the avatar from `public/models/realistic-woman.glb`
-- Drag-to-rotate and pinch-to-zoom 3D viewer
-- Browser speech recognition (where supported) and Hindi speech synthesis
-- Chat history stored locally in the current browser
-- Server-side AI chat endpoint at `/api/chat`
+## Independent coded brain (development branch)
 
-## AI backend setup
-This repository needs a Node.js serverless host such as Vercel for `api/chat.js`. GitHub Pages is static hosting and cannot run this API route.
+The `shabnam-independent-brain-v1` branch adds a deterministic JavaScript rule engine in `api/brain.js`. The `api/chat.js` route uses this engine and does not call Gemini. Its health endpoint identifies the service as `shabnam-independent-brain` and reports `geminiConnected: false`.
 
-Configure these environment variables in the hosting provider:
-- `OPENAI_API_KEY` — secret server-side key; never put it in browser code or commit it.
-- `OPENAI_MODEL` — optional model override; defaults to `gpt-6-luna`.
+This coded engine currently handles selected intents such as greetings, basic arithmetic, identity/capability questions, and limited saved-memory lookup. For an unsupported question, the API marks `needsModel: true`; the Android app then hands the question to the already-installed on-device Gemma 3 1B LiteRT-LM model. If that model is not imported/loaded, the app reports that it is unavailable instead of pretending the coded rules answered. The coded engine itself is **not** a trained language model and cannot reliably understand or answer arbitrary questions.
 
-The API key is private and API usage may incur separate charges. Have a parent or guardian handle any account, billing, and secret setup. Never paste the key into chat, GitHub files, or a public repository.
+The change is under Pull Request #2 and has not been merged or deployed to the production app. Until the PR is merged and a deployment is verified, the live Vercel app may still use its existing backend.
 
-## Deploy
-Import this repository into Vercel and keep the project root at the repository root. Add the environment variables above in the Vercel project settings, then redeploy. The GLB file is loaded from `public/models/realistic-woman.glb`.
+## Online route (Vercel)
 
-The GitHub Pages workflow only publishes the static frontend; it does not run the AI endpoint.
+The server-side endpoint is `api/chat.js`. In the independent-brain development branch, it runs the local coded rule engine and does not require a Gemini API key for its replies. Do not remove production environment variables or change the live deployment until the replacement is reviewed, merged, and verified.
+
+To check the development branch after deployment, open `/api/chat` on the deployment URL. The independent engine health response should report:
+
+- `service: "shabnam-independent-brain"`
+- `engine: "shabnam-coded-brain-v1"`
+- `provider: "local-rules"`
+- `geminiConnected: false`
+
+GitHub Pages is static hosting and cannot run the `/api/chat` serverless endpoint. Use Vercel for the online route.
+
+## Offline AI setup (Android)
+
+The Android app uses the LiteRT-LM runtime. Model weights are not bundled in the APK; import a compatible Gemma 3 1B `.litertlm` file through the Brain panel. The app stores and loads the model locally, so offline inference can work without an internet connection after import.
+
+The model is distributed under Gemma terms. Review the model terms before downloading. Keep enough free phone storage for the model, its import copy, and runtime cache.
+
+The on-device Gemma model is separate from the Vercel coded rule engine. The coded engine does not automatically turn the online route into a general-purpose language model.
+
+## Android build
+
+The Android project is in `app/`. Check the repository's GitHub Actions workflows for the current APK build workflow and its artifact. A successful Node.js brain test does not itself produce an APK.
+
+## Privacy and account setup
+
+Chat history and saved memories may be stored in Firebase for a signed-in user. Keep API keys and other credentials private. Ask a parent or guardian to help with any account, model-license, or billing setup that may be required.
