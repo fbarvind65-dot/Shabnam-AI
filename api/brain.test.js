@@ -83,3 +83,26 @@ test("answers expanded computer and maths questions", () => {
   assert.match(knowledgeReply("What is an algorithm?"), /क्रमबद्ध चरणों/);
   assert.match(knowledgeReply("प्रतिशत क्या है?"), /प्रति सौ/);
 });
+
+test("understands different Hindi and Hinglish phrasings for the same topic", () => {
+  assert.match(knowledgeReply("भारत की राजधानी बताओ"), /नई दिल्ली/);
+  assert.match(knowledgeReply("Bharat ka capital kya hai please"), /नई दिल्ली/);
+  assert.match(knowledgeReply("India ki rajdhani kya h"), /नई दिल्ली/);
+  assert.match(knowledgeReply("मुझे सूरज के बारे में समझाओ"), /सौरमंडल का तारा/);
+  assert.match(knowledgeReply("Can you tell me what the moon is?"), /प्राकृतिक उपग्रह/);
+});
+
+test("tolerates common Roman Hindi spelling variations and small typos", () => {
+  assert.match(knowledgeReply("Guruttvakarshan kya h"), /आकर्षण बल/);
+  assert.match(knowledgeReply("What is gravty?"), /आकर्षण बल/);
+  assert.match(knowledgeReply("percentge ka matlab batao"), /प्रति सौ/);
+});
+
+test("does not guess when language matching is ambiguous or unrelated", () => {
+  assert.equal(knowledgeReply("blue fast tomorrow"), null);
+  assert.equal(knowledgeReply("Tell me about an unknown galaxy discovery"), null);
+});
+
+test("normalizes punctuation, spacing and Unicode consistently", () => {
+  assert.equal(require("./brain").normalize("  HELLO!!!   Shabnam  "), "hello shabnam");
+});
