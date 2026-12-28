@@ -39,6 +39,13 @@ test("answers known general knowledge from its own knowledge base", () => {
   assert.match(knowledgeReply("चाँद क्या है?"), /प्राकृतिक उपग्रह/);
 });
 
+test("explains artificial intelligence when asked in Hindi", () => {
+  const reply = answer("मुझे आर्टिफिशियल इंटेलिजेंस समझाओ।");
+  assert.match(reply, /कृत्रिम बुद्धिमत्ता/);
+  assert.match(reply, /कंप्यूटर/);
+  assert.match(reply, /गलत जवाब/);
+});
+
 test("does not invent answers outside its knowledge base", () => {
   assert.match(answer("Tell me the latest discovery in astrophysics"), /जानकारी में नहीं है/);
 });
