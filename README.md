@@ -6,7 +6,7 @@ Shabnam AI is a mobile-friendly personal assistant with a Three.js avatar, an An
 
 The `shabnam-independent-brain-v1` branch adds a deterministic JavaScript rule engine in `api/brain.js`. The `api/chat.js` route uses this engine and does not call Gemini. Its health endpoint identifies the service as `shabnam-independent-brain` and reports `geminiConnected: false`.
 
-This coded engine currently handles selected intents such as greetings, basic arithmetic, identity/capability questions, and limited saved-memory lookup. It is **not** a trained language model and cannot reliably understand or answer arbitrary questions. It is an initial independent backend, not a ChatGPT-level replacement.
+This coded engine currently handles selected intents such as greetings, basic arithmetic, identity/capability questions, and limited saved-memory lookup. For an unsupported question, the API marks `needsModel: true`; the Android app then hands the question to the already-installed on-device Gemma 3 1B LiteRT-LM model. If that model is not imported/loaded, the app reports that it is unavailable instead of pretending the coded rules answered. The coded engine itself is **not** a trained language model and cannot reliably understand or answer arbitrary questions.
 
 The change is under Pull Request #2 and has not been merged or deployed to the production app. Until the PR is merged and a deployment is verified, the live Vercel app may still use its existing backend.
 
