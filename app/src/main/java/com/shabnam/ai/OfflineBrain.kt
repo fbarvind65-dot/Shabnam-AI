@@ -135,7 +135,7 @@ class OfflineBrain(context: Context) {
         terms.any { q.contains(normalize(it)) }
 
     private fun arithmetic(q: String): String? {
-        val match = Regex("(?:^|[^0-9.])(-?\\d+(?:\\.\\d+)?)\\s*([+*/%])\\s*(-?\\d+(?:\\.\\d+)?)(?:[^0-9.]|$)").find(q)
+        val match = Regex("(?:^|[^0-9.])(-?\\d+(?:\\.\\d+)?)\\s*([+\\-*/%])\\s*(-?\\d+(?:\\.\\d+)?)(?:[^0-9.]|$)").find(q)
             ?: return null
         val a = match.groupValues[1].toDoubleOrNull() ?: return null
         val b = match.groupValues[3].toDoubleOrNull() ?: return null
