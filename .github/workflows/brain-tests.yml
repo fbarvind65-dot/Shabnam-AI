@@ -17,3 +17,5 @@ jobs:
           node-version: "22"
       - name: Run Shabnam brain tests
         run: node --test api/brain.test.js
+
+# Ensure the brain test workflow stays enabled for the independent core.
