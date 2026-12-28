@@ -578,6 +578,22 @@ async function sendMessage(text) {
     if (typeof data.reply !== "string" || !data.reply.trim()) {
       throw new Error("AI ka jawab khaali aaya. Dobara try karo.");
     }
+    if (data.needsModel && window.ShabnamNative) {
+      $("voiceStatus").textContent = "Coded Brain ne sawaal Gemma Offline Brain ko bheja…";
+      try {
+        const modelReply = await askNativeOffline(clean);
+        addMessage(modelReply.trim(), "assistant");
+        setMood("Friendly", "Shabnam Gemma model se jawab de rahi hai.");
+        $("voiceStatus").textContent = "Independent Gemma model se jawab mila.";
+        speak(modelReply.trim());
+        return;
+      } catch (offlineError) {
+        addMessage("Is sawaal ke liye Offline Gemma model ready nahi hai: " + (offlineError.message || "model unavailable"), "assistant");
+        setMood("Waiting", "Offline model ko load karna baaki hai.");
+        $("voiceStatus").textContent = "Brain panel mein Gemma model import/load karo.";
+        return;
+      }
+    }
     addMessage(data.reply.trim(), "assistant");
     setMood("Friendly", "Yahin hoon, baat karte hain.");
     speak(data.reply.trim());
