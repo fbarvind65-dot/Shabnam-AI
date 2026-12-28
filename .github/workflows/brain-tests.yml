@@ -1,0 +1,25 @@
+name: Test Shabnam Brain Core
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "api/**"
+      - ".github/workflows/brain-tests.yml"
+  pull_request:
+    paths:
+      - "api/**"
+      - ".github/workflows/brain-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Shabnam brain tests
+        run: node --test api/brain.test.js
+
+# Ensure the brain test workflow stays enabled for the independent core.

@@ -1,40 +1,44 @@
 # Shabnam AI
 
-Shabnam AI is a mobile-friendly personal assistant with a Three.js avatar, an Android WebView shell, voice input, chat history, and an optional on-device Gemma 3 1B model.
+Shabnam is a personal assistant with a mobile web interface, Android WebView app, 3D avatar, voice input, chat history, and a first independent coded brain.
 
-## Independent coded brain (development branch)
+## Independent brain architecture
 
-The `shabnam-independent-brain-v1` branch adds a deterministic JavaScript rule engine in `api/brain.js`. The `api/chat.js` route uses this engine and does not call Gemini. Its health endpoint identifies the service as `shabnam-independent-brain` and reports `geminiConnected: false`.
+Shabnam's current brain has two matching code-based parts:
 
-This coded engine currently handles selected intents such as greetings, basic arithmetic, identity/capability questions, and limited saved-memory lookup. For an unsupported question, the API marks `needsModel: true`; the Android app then hands the question to the already-installed on-device Gemma 3 1B LiteRT-LM model. If that model is not imported/loaded, the app reports that it is unavailable instead of pretending the coded rules answered. The coded engine itself is **not** a trained language model and cannot reliably understand or answer arbitrary questions.
+- `api/brain.js`: server-side JavaScript Core used by the chat endpoint.
+- `app/src/main/java/com/shabnam/ai/OfflineBrain.kt`: on-device Kotlin Core used when the chat server cannot be reached.
 
-The change is under Pull Request #2 and has not been merged or deployed to the production app. Until the PR is merged and a deployment is verified, the live Vercel app may still use its existing backend.
+Both cores work without Gemini, Cloudflare Workers AI, or a downloaded third-party language model. The Android app no longer needs a `.litertlm` model file to provide basic offline replies.
 
-## Online route (Vercel)
+Current built-in capabilities include:
+- Hindi, Hinglish, and English greetings and identity/capability intents.
+- Basic arithmetic, including addition, subtraction, multiplication, division, and remainder.
+- A small factual knowledge base covering India, science, computers, AI, nature, and common questions.
+- Short follow-up handling using the recent conversation.
+- Saved-memory retrieval on the server route when the user has saved memories.
+- Honest fallback when a question is outside the built-in knowledge.
 
-The server-side endpoint is `api/chat.js`. In the independent-brain development branch, it runs the local coded rule engine and does not require a Gemini API key for its replies. Do not remove production environment variables or change the live deployment until the replacement is reviewed, merged, and verified.
+## Important capability limit
 
-To check the development branch after deployment, open `/api/chat` on the deployment URL. The independent engine health response should report:
+This is an independent, deterministic coded assistant—not a trained large language model. It cannot understand or answer arbitrary questions with ChatGPT-level breadth. A true language model requires a large training corpus, substantial compute, model evaluation, and ongoing safety work. Do not describe the current Core as ChatGPT-equivalent.
 
-- `service: "shabnam-independent-brain"`
-- `engine: "shabnam-coded-brain-v1"`
-- `provider: "local-rules"`
-- `geminiConnected: false`
+## Chat routing
 
-GitHub Pages is static hosting and cannot run the `/api/chat` serverless endpoint. Use Vercel for the online route.
+The web app first calls its own `/api/chat` endpoint on the Shabnam deployment. If the endpoint cannot be reached and the app is running inside the Android shell, it falls back to the Kotlin local Core. The app does not route questions to an external AI provider.
 
-## Offline AI setup (Android)
+The Android APK must be rebuilt after changes under `app/`. GitHub Actions workflow `.github/workflows/android.yml` builds a debug APK and uploads it as the `Shabnam-AI-debug-apk` artifact.
 
-The Android app uses the LiteRT-LM runtime. Model weights are not bundled in the APK; import a compatible Gemma 3 1B `.litertlm` file through the Brain panel. The app stores and loads the model locally, so offline inference can work without an internet connection after import.
+## Tests
 
-The model is distributed under Gemma terms. Review the model terms before downloading. Keep enough free phone storage for the model, its import copy, and runtime cache.
+Run the brain tests with:
 
-The on-device Gemma model is separate from the Vercel coded rule engine. The coded engine does not automatically turn the online route into a general-purpose language model.
+```sh
+node --test api/brain.test.js
+```
 
-## Android build
+GitHub Actions workflow `.github/workflows/brain-tests.yml` runs these tests when brain files change.
 
-The Android project is in `app/`. Check the repository's GitHub Actions workflows for the current APK build workflow and its artifact. A successful Node.js brain test does not itself produce an APK.
+## Existing app services
 
-## Privacy and account setup
-
-Chat history and saved memories may be stored in Firebase for a signed-in user. Keep API keys and other credentials private. Ask a parent or guardian to help with any account, model-license, or billing setup that may be required.
+Account authentication and cloud-saved chat/memories are separate from the brain and still use the app's existing Firebase setup. The online chat route is hosted with the existing Shabnam deployment. The brain itself does not call an external AI provider.

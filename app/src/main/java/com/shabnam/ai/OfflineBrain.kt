@@ -3,19 +3,14 @@ package com.shabnam.ai
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import com.google.ai.edge.litertlm.Backend
-import com.google.ai.edge.litertlm.Contents
-import com.google.ai.edge.litertlm.Conversation
-import com.google.ai.edge.litertlm.ConversationConfig
-import com.google.ai.edge.litertlm.Engine
-import com.google.ai.edge.litertlm.EngineConfig
-import java.io.File
-import java.util.concurrent.ExecutorService
+import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * On-device Shabnam brain. The .litertlm model is imported by the user
- * into app-private storage; model weights are not bundled in the APK.
+ * Shabnam's independent on-device coded brain.
+ * It does not download, load, or call a third-party language model.
+ * The first release provides deterministic Hindi/Hinglish/English intents,
+ * arithmetic, a small knowledge base, and short follow-up context.
  */
 class OfflineBrain(context: Context) {
     interface Callback {
@@ -24,164 +19,139 @@ class OfflineBrain(context: Context) {
         fun onError(message: String)
     }
 
-    private val modelFile = File(File(context.filesDir, "models"), "shabnam-gemma3-1b-it.litertlm")
-    private val cacheDirectory = File(context.cacheDir, "shabnam-litert-cache")
-    private val worker: ExecutorService = Executors.newSingleThreadExecutor()
+    private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
-    @Volatile private var engine: Engine? = null
-    @Volatile private var conversation: Conversation? = null
-    @Volatile var isReady: Boolean = false
+    @Volatile var isReady: Boolean = true
         private set
 
-    @Volatile private var replyLanguage: String = "AUTO"
+    @Volatile private var lastTopic: String = ""
+    @Volatile private var lastReply: String = ""
 
-    fun hasModel(): Boolean = modelFile.isFile && modelFile.length() >= MIN_MODEL_BYTES
+    fun hasModel(): Boolean = true
 
     fun load(callback: Callback) {
-        worker.execute {
-            var candidateEngine: Engine? = null
-            var candidateConversation: Conversation? = null
-            try {
-                if (!hasModel()) {
-                    error("Compatible .litertlm model is missing or incomplete. Import the official Gemma 3 1B LiteRT-LM file again.")
-                }
-                if (isReady && engine != null && conversation != null) {
-                    main.post { callback.onReady() }
-                    return@execute
-                }
-
-                cacheDirectory.mkdirs()
-                val createdEngine = Engine(
-                    EngineConfig(
-                        modelPath = modelFile.absolutePath,
-                        backend = Backend.CPU(),
-                        cacheDir = cacheDirectory.absolutePath
-                    )
-                )
-                candidateEngine = createdEngine
-                createdEngine.initialize()
-
-                candidateConversation = createdEngine.createConversation(
-                    ConversationConfig(
-                        systemInstruction = Contents.of(
-                            "तुम शबनम हो, एक मददगार AI सहायक। हर संदेश को ध्यान से समझकर उसका सही और पूरा जवाब दो। " +
-                            "हिंदी या हिंग्लिश संदेशों का जवाब स्वाभाविक, सरल हिंदी में देवनागरी लिपि में दो। " +
-                            "शब्दों को अक्षरों में मत बाँटो और अनावश्यक हाइफ़न मत लगाओ। " +
-                            "सवाल को दोहराने के बजाय सीधे उसका उत्तर दो। " +
-                            "उदाहरण: क्या हाल है? का जवाब: मैं ठीक हूँ, धन्यवाद। " +
-                            "क्या कर रही हो? का जवाब: मैं आपकी मदद के लिए तैयार हूँ। " +
-                            "उत्तर नहीं पता तो साफ बताओ।"
-                        )
-                    )
-                )
-
-                engine = createdEngine
-                conversation = candidateConversation
-                isReady = true
-                main.post { callback.onReady() }
-            } catch (error: Exception) {
-                isReady = false
-                try { candidateConversation?.close() } catch (_: Exception) {}
-                try { candidateEngine?.close() } catch (_: Exception) {}
-                conversation = null
-                engine = null
-                main.post {
-                    callback.onError(error.message ?: "Offline model could not be loaded.")
-                }
-            }
-        }
+        isReady = true
+        main.post { callback.onReady() }
     }
 
     fun send(message: String, callback: Callback) {
         val prompt = message.trim()
         if (prompt.isEmpty()) return
-
         worker.execute {
             try {
-                val activeConversation = conversation
-                if (!isReady || activeConversation == null) {
-                    main.post { callback.onError("Offline Brain ready nahi hai. Pehle model load karo.") }
-                    return@execute
-                }
-
-                // Keep an explicit language choice for the current offline conversation.
-                val normalized = prompt.lowercase(java.util.Locale.ROOT)
-                if (normalized.contains("hindi me bolo") || normalized.contains("hindi mein bolo") ||
-                    normalized.contains("hindi me baat") || normalized.contains("hindi mein baat") ||
-                    normalized.contains("speak hindi") || normalized.contains("reply in hindi") ||
-                    normalized.contains("हिंदी में बोलो") || normalized.contains("हिन्दी में बोलो") ||
-                    normalized.contains("हिंदी में बात") || normalized.contains("हिन्दी में बात")) {
-                    replyLanguage = "HINDI"
-                } else if (normalized.contains("english me bolo") || normalized.contains("english mein bolo") ||
-                    normalized.contains("speak english") || normalized.contains("reply in english") ||
-                    normalized.contains("अंग्रेज़ी में बोलो") || normalized.contains("अंग्रेजी में बोलो")) {
-                    replyLanguage = "ENGLISH"
-                } else if (replyLanguage == "AUTO" &&
-                    (prompt.any { it in '\u0900'..'\u097F' } ||
-                     listOf("kya", "kaise", "kyun", "hai", "hain", "bolo", "batao", "mera", "tumhara")
-                         .any { normalized.split(Regex("\\s+")).contains(it) })) {
-                    replyLanguage = "HINDI"
-                }
-
-                val response = when (replyLanguage) {
-                    "HINDI" -> activeConversation.sendMessage(
-                        "उपयोगकर्ता का सवाल: " + prompt + "\nइसका सीधा और पूरा जवाब सामान्य, स्वाभाविक हिंदी में दो। " +
-                        "सवाल को दोहराना मत। शब्दों को अक्षरों में मत तोड़ना और हाइफ़न मत लगाना।"
-                    )
-                    "ENGLISH" -> activeConversation.sendMessage(
-                        "Reply only in clear, simple English. Question: " + prompt
-                    )
-                    else -> activeConversation.sendMessage(
-                        "Match the user's language. If the message is Hindi or Hinglish, answer in Hindi using Devanagari script. " +
-                        "Question: " + prompt
-                    )
-                }
-                var answer = cleanModelText(response.toString())
-                if (answer.isEmpty()) {
-                    error("Gemma ne khaali jawab diya. Ek baar phir poochho.")
-                }
-
-                // A small model may ignore the first language instruction. Retry once,
-                // then never show an English-only answer while Hindi mode is selected.
-                if (replyLanguage == "HINDI" && !containsEnoughHindi(answer)) {
-                    val retry = activeConversation.sendMessage(
-                        "कृपया अब इसी सवाल का वास्तविक उत्तर हिंदी में दो। अभिवादन दोहराने के बजाय सवाल का जवाब दो। सवाल: " + prompt
-                    ).toString().trim()
-                    if (retry.isNotEmpty()) answer = cleanModelText(retry)
-                }
-                main.post { callback.onReply(answer) }
+                val reply = answer(prompt)
+                main.post { callback.onReply(reply) }
             } catch (error: Exception) {
-                main.post {
-                    callback.onError(error.message ?: "Offline reply failed.")
-                }
+                main.post { callback.onError(error.message ?: "Shabnam Core mein dikkat aayi.") }
             }
         }
     }
 
-    private fun cleanModelText(raw: String): String {
-        return raw.replace(Regex("(?<=[\\u0900-\\u097F])[-‐‑](?=[\\u0900-\\u097F])"), "").trim()
+    private fun answer(raw: String): String {
+        val q = normalize(raw)
+        if (q.isBlank()) return "अपना सवाल लिखो, मैं समझने की कोशिश करूँगी।"
+
+        arithmetic(q)?.let { return it }
+
+        if (q in listOf("hi", "hello", "hey", "hii", "helo", "namaste", "namaskar", "नमस्ते", "नमस्कार")) {
+            return "नमस्ते! मैं Shabnam हूँ। बताओ, आज किस काम में मदद चाहिए?"
+        }
+        if (matches(q, listOf("tumhara naam", "aapka naam", "who are you", "kaun ho", "तुम्हारा नाम", "आपका नाम"))) {
+            return "मेरा नाम Shabnam है। मैं अपने स्थानीय Core से जवाब देती हूँ।"
+        }
+        if (matches(q, listOf("hindi me bolo", "hindi mein bolo", "speak hindi", "reply in hindi", "हिंदी में बोलो", "हिन्दी में बोलो"))) {
+            return "ठीक है। अब मैं सरल हिंदी में जवाब दूँगी।"
+        }
+        if (matches(q, listOf("english me bolo", "english mein bolo", "speak english", "reply in english", "अंग्रेजी में बोलो", "अंग्रेज़ी में बोलो"))) {
+            return "Okay. I will reply in simple English."
+        }
+        if (matches(q, listOf("tum kya kar sakti", "what can you do", "help", "मदद", "क्या कर सकती"))) {
+            return "मैं अभिवादन, सरल गणना, कुछ सामान्य ज्ञान, Shabnam ऐप से जुड़े सवाल और बातचीत के छोटे follow-up संभाल सकती हूँ। मेरी जानकारी अभी सीमित है।"
+        }
+        if (matches(q, listOf("gemini", "cloudflare", "third party ai", "बाहरी ai"))) {
+            return "नहीं। यह स्थानीय Shabnam Core है। जवाब बनाने के लिए Gemini या Cloudflare जैसी AI सेवा नहीं बुलाती।"
+        }
+        if (matches(q, listOf("dhanyavaad", "shukriya", "thanks", "thank you", "धन्यवाद", "शुक्रिया"))) {
+            return "स्वागत है। और क्या जानना है?"
+        }
+        if (matches(q, listOf("kaise ho", "how are you", "कैसी हो", "कैसे हो"))) {
+            return "मैं ठीक से काम कर रही हूँ और तुम्हारी मदद के लिए तैयार हूँ।"
+        }
+
+        val facts = listOf(
+            Fact("भारत की राजधानी नई दिल्ली है। यह केंद्र सरकार और संसद का मुख्यालय भी है。",
+                listOf("bharat ki rajdhani", "india capital", "capital of india", "भारत की राजधानी")),
+            Fact("सूरज हमारे सौरमंडल का तारा है। यह हाइड्रोजन और हीलियम से बना है। इसके भीतर नाभिकीय संलयन से ऊर्जा निकलती है, जो पृथ्वी पर प्रकाश और गर्मी देती है。",
+                listOf("suraj kya hai", "sun kya hai", "what is the sun", "सूरज क्या है")),
+            Fact("चंद्रमा पृथ्वी का प्राकृतिक उपग्रह है। यह सूरज की रोशनी को परावर्तित करता है, इसलिए हमें चमकता दिखाई देता है。",
+                listOf("chand kya hai", "moon kya hai", "what is the moon", "चाँद क्या है", "चंद्रमा क्या है")),
+            Fact("सूरज की गर्मी से पानी भाप बनकर ऊपर उठता है। ठंडा होकर भाप बादल बनाती है और बूंदें भारी होने पर बारिश होती है। इसे जल चक्र कहते हैं。",
+                listOf("water cycle", "barish kaise hoti", "how rain forms", "पानी का चक्र", "वर्षा कैसे होती")),
+            Fact("पृथ्वी सूरज से तीसरा ग्रह है। अपनी धुरी पर घूमने से दिन और रात होते हैं और सूरज की परिक्रमा से एक साल बनता है。",
+                listOf("prithvi kya hai", "earth kya hai", "what is earth", "पृथ्वी क्या है")),
+            Fact("कंप्यूटर निर्देशों के अनुसार डेटा लेता है, उसे प्रोसेस करता है और परिणाम देता है। इसके मुख्य हिस्से प्रोसेसर, मेमोरी, स्टोरेज और इनपुट-आउटपुट उपकरण हैं。",
+                listOf("computer kya hai", "what is a computer", "कंप्यूटर क्या है")),
+            Fact("कृत्रिम बुद्धिमत्ता (AI) कंप्यूटर विज्ञान का क्षेत्र है। इसमें ऐसे सिस्टम बनाए जाते हैं जो भाषा, पैटर्न और जानकारी पर काम करके कुछ बुद्धिमान कार्य कर सकें。",
+                listOf("ai kya hai", "artificial intelligence", "कृत्रिम बुद्धिमत्ता", "एआई क्या है")),
+            Fact("प्रकाश संश्लेषण में पौधे सूरज की रोशनी, पानी और कार्बन डाइऑक्साइड से अपना भोजन बनाते हैं। इस प्रक्रिया में ऑक्सीजन भी निकलती है。",
+                listOf("photosynthesis", "प्रकाश संश्लेषण", "paudhe khana kaise banate")),
+            Fact("भारत का राष्ट्रीय ध्वज तिरंगा है। इसमें ऊपर केसरिया, बीच में सफेद और नीचे हरा रंग होता है। बीच में नीले रंग का अशोक चक्र है。",
+                listOf("bharat ka jhanda", "india flag", "national flag of india", "भारत का झंडा")),
+            Fact("एक सप्ताह में सात दिन होते हैं: सोमवार, मंगलवार, बुधवार, गुरुवार, शुक्रवार, शनिवार और रविवार。",
+                listOf("week days", "days in a week", "सप्ताह में कितने दिन", "hafte me kitne din"))
+        )
+
+        val exact = facts.firstOrNull { fact -> fact.keys.any { key -> q.contains(normalize(key)) } }
+        if (exact != null) {
+            lastTopic = q
+            lastReply = exact.reply
+            return exact.reply
+        }
+
+        if (matches(q, listOf("aur batao", "thoda aur", "explain more", "more detail", "और बताओ", "थोड़ा और", "विस्तार से"))) {
+            return if (lastReply.isNotBlank()) {
+                "पिछले विषय के बारे में: $lastReply अभी मेरे स्थानीय ज्ञान में इतनी ही पक्की जानकारी है।"
+            } else {
+                "किस विषय के बारे में और जानना है? उसका नाम लिखो।"
+            }
+        }
+        if (matches(q, listOf("shabnam app", "shabnam project", "shabnam ka dimag", "शबनम ऐप", "शबनम का दिमाग"))) {
+            return "Shabnam का स्थानीय Core इस फोन पर नियमों, गणना और अपने छोटे ज्ञान-भंडार से जवाब देता है। इसे नए विषयों और बेहतर भाषा-समझ के साथ आगे बढ़ाया जा सकता है।"
+        }
+
+        return "यह सवाल अभी मेरी स्थानीय जानकारी में नहीं है। मैं अंदाज़ा लगाकर गलत जवाब नहीं दूँगी। इस विषय का भरोसेमंद ज्ञान Shabnam में जोड़ना होगा।"
     }
 
-    private fun containsEnoughHindi(text: String): Boolean {
-        val hindiLetters = text.count { it in '\u0900'..'\u097F' }
-        val latinLetters = text.count { it in 'A'..'Z' || it in 'a'..'z' }
-        return hindiLetters >= 2
+    private data class Fact(val reply: String, val keys: List<String>)
+
+    private fun normalize(value: String): String =
+        value.lowercase(Locale.ROOT)
+            .replace(Regex("[!?.,;:()\\[\\]{}\"'’“”]+"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    private fun matches(q: String, terms: List<String>): Boolean =
+        terms.any { q.contains(normalize(it)) }
+
+    private fun arithmetic(q: String): String? {
+        val match = Regex("(?:^|[^0-9.])(-?\\d+(?:\\.\\d+)?)\\s*([+\\-*/%])\\s*(-?\\d+(?:\\.\\d+)?)(?:[^0-9.]|$)").find(q)
+            ?: return null
+        val a = match.groupValues[1].toDoubleOrNull() ?: return null
+        val b = match.groupValues[3].toDoubleOrNull() ?: return null
+        val result = when (match.groupValues[2]) {
+            "+" -> a + b
+            "-" -> a - b
+            "*" -> a * b
+            "/" -> if (b == 0.0) return "शून्य से भाग नहीं कर सकते।" else a / b
+            "%" -> if (b == 0.0) return "शून्य से भाग नहीं कर सकते।" else a % b
+            else -> return null
+        }
+        return if (result.isFinite()) "जवाब: ${if (result % 1.0 == 0.0) result.toLong() else result}" else null
     }
 
     fun close() {
-        worker.execute {
-            isReady = false
-            try { conversation?.close() } catch (_: Exception) {}
-            conversation = null
-            try { engine?.close() } catch (_: Exception) {}
-            engine = null
-            worker.shutdown()
-        }
-    }
-
-    companion object {
-        // Gemma 3 1B int4 LiteRT-LM model is approximately 584 MB.
-        private const val MIN_MODEL_BYTES = 100L * 1024L * 1024L
+        isReady = false
+        worker.shutdown()
     }
 }

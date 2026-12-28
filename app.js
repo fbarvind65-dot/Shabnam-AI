@@ -555,7 +555,7 @@ async function sendMessage(text) {
   $("micButton").disabled = true;
   setMood("Listening", "Tumhari baat sun rahi hoon.");
   stageCaption.textContent = "Shabnam soch rahi hai…";
-  $("voiceStatus").textContent = "AI se jawab aa raha hai…";
+  $("voiceStatus").textContent = "Shabnam soch rahi hai…";
   const conversation = history.slice(-13).map((item) => ({
     role: item.role,
     content: item.text
@@ -578,39 +578,23 @@ async function sendMessage(text) {
     if (typeof data.reply !== "string" || !data.reply.trim()) {
       throw new Error("AI ka jawab khaali aaya. Dobara try karo.");
     }
-    if (data.needsModel && window.ShabnamNative) {
-      $("voiceStatus").textContent = "Coded Brain ne sawaal Gemma Offline Brain ko bheja…";
-      try {
-        const modelReply = await askNativeOffline(clean);
-        addMessage(modelReply.trim(), "assistant");
-        setMood("Friendly", "Shabnam Gemma model se jawab de rahi hai.");
-        $("voiceStatus").textContent = "Independent Gemma model se jawab mila.";
-        speak(modelReply.trim());
-        return;
-      } catch (offlineError) {
-        addMessage("Is sawaal ke liye Offline Gemma model ready nahi hai: " + (offlineError.message || "model unavailable"), "assistant");
-        setMood("Waiting", "Offline model ko load karna baaki hai.");
-        $("voiceStatus").textContent = "Brain panel mein Gemma model import/load karo.";
-        return;
-      }
-    }
     addMessage(data.reply.trim(), "assistant");
     setMood("Friendly", "Yahin hoon, baat karte hain.");
     speak(data.reply.trim());
   } catch (error) {
     const onlineError = error && error.message ? error.message : "Connection error.";
     if (window.ShabnamNative) {
-      $("voiceStatus").textContent = "Online AI unavailable. Offline Shabnam se jawab aa raha hai…";
+      $("voiceStatus").textContent = "Internet unavailable. Shabnam ke local Core se jawab aa raha hai…";
       try {
         const offlineReply = await askNativeOffline(clean);
         addMessage(offlineReply.trim(), "assistant");
-        setMood("Friendly", "Offline mode · Yahin hoon.");
-        $("voiceStatus").textContent = "Offline Brain se jawab mila.";
+        setMood("Friendly", "Local mode · Yahin hoon.");
+        $("voiceStatus").textContent = "Shabnam ke local Core se jawab mila.";
         speak(offlineReply.trim());
       } catch (offlineError) {
         addMessage("Online AI: " + onlineError + " | Offline AI: " + (offlineError.message || "not ready"), "assistant");
         setMood("Waiting", "AI connection ka intezar hai.");
-        $("voiceStatus").textContent = "Offline Brain ready nahi. Brain panel mein model import/load karo.";
+        $("voiceStatus").textContent = "Shabnam ka local Core abhi jawab nahi de paaya.";
       }
     } else {
       addMessage("Abhi AI connect nahi ho paayi: " + onlineError, "assistant");

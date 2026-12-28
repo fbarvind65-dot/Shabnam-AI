@@ -10,6 +10,7 @@ test("answers basic arithmetic without eval", () => {
   assert.equal(arithmeticReply("25 + 17 kitna hai?"), "जवाब: 42");
   assert.equal(arithmeticReply("8 / 0"), "शून्य से भाग नहीं कर सकते।");
   assert.equal(arithmeticReply("17 % 5"), "जवाब: 2");
+  assert.equal(arithmeticReply("25 - 17"), "जवाब: 8");
 });
 
 test("identifies itself as Shabnam and its own code", () => {
@@ -40,4 +41,19 @@ test("answers known general knowledge from its own knowledge base", () => {
 
 test("does not invent answers outside its knowledge base", () => {
   assert.match(answer("Tell me the latest discovery in astrophysics"), /जानकारी में नहीं है/);
+});
+
+test("answers additional built-in science and India knowledge", () => {
+  assert.match(knowledgeReply("पानी कितने डिग्री पर उबलता है?"), /100°C/);
+  assert.match(knowledgeReply("भारत कब स्वतंत्र हुआ?"), /15 अगस्त 1947/);
+  assert.match(knowledgeReply("What is the internet?"), /नेटवर्कों का नेटवर्क/);
+});
+
+test("uses previous question for a short follow-up", () => {
+  const conversation = [
+    { role: "user", content: "भारत की राजधानी क्या है?" },
+    { role: "assistant", content: "भारत की राजधानी नई दिल्ली है।" },
+    { role: "user", content: "और बताओ" }
+  ];
+  assert.match(answer("और बताओ", [], conversation), /नई दिल्ली/);
 });
