@@ -88,4 +88,18 @@ function answer(text, memories = []) {
   return "Maine tumhara message receive kiya, lekin mere current coding-based Brain Engine mein abhi general language understanding nahi hai. Iske liye agle phase mein ek independent open model integrate karna hoga. Gemini ko yahan call nahi kiya ja raha.";
 }
 
-module.exports = { answer };
+function needsLanguageModel(text) {
+  const q = normalize(text);
+  if (!q) return false;
+  if (arithmeticReply(text) !== null) return false;
+  if (/^(hi|hello|hey|namaste|namaskar|hii|helo|salam)$/.test(q)) return false;
+  if (/(tumhara naam|aapka naam|who are you|who r u|kaun ho)/.test(q)) return false;
+  if (/(tum kya kar sakti|kya kar sakte|help|madad)/.test(q)) return false;
+  if (/(gemini|google ai)/.test(q)) return false;
+  if (/(yaad|memory|remember|save kiya|bataya tha|maine kaha tha)/.test(q)) return false;
+  if (/(shabnam|project|app|application|brain|dimag)/.test(q)) return false;
+  if (/(dhanyavaad|shukriya|thanks|thank you)/.test(q)) return false;
+  return true;
+}
+
+module.exports = { answer, needsLanguageModel };
