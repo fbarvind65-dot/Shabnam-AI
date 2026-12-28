@@ -66,16 +66,59 @@ const STOP_WORDS = new Set([
   "मुझे", "और", "एक", "के", "लिए", "कैसे"
 ]);
 
+const WORD_ALIASES = new Map(Object.entries({
+  "btao": "batao", "btana": "batana", "bta": "batao", "plz": "please",
+  "kyaa": "kya", "kia": "kya", "kiya": "kya", "h": "hai", "he": "hai",
+  "hain": "hai", "ho": "hai", "hu": "hoon", "hun": "hoon", "mai": "main",
+  "me": "mein", "m": "main", "mujhe": "mujhe", "samjhao": "samjhana",
+  "samjha": "samjhana", "smjhao": "samjhana", "smjha": "samjhana",
+  "btao": "batao", "kese": "kaise", "kaise": "kaise", "kyu": "kyon",
+  "q": "kyon", "kyo": "kyon", "kon": "kaun", "koun": "kaun",
+  "rajdhani": "rajdhani", "capital": "capital", "explain": "samjhana",
+  "describe": "samjhana", "meaning": "matlab", "matlab": "matlab"
+}));
+
 function normalize(value) {
   return String(value || "")
+    .normalize("NFKC")
     .toLocaleLowerCase("hi-IN")
+    .replace(/[़॒॑]/g, "")
     .replace(/[!?.,;:()[\]{}"'’“”]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/([a-z])\\1{2,}/g, "$1$1")
+    .replace(/\\s+/g, " ")
+    .trim()
+    .split(" ")
+    .map((word) => WORD_ALIASES.get(word) || word)
+    .join(" ");
 }
 
 function tokenize(value) {
   return normalize(value).split(" ").filter((word) => word.length > 1 && !STOP_WORDS.has(word));
+}
+
+function editDistanceAtMostOne(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 5) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  if (i < a.length || j < b.length) edits++;
+  return edits <= 1;
+}
+
+function languageQueryTerms(value) {
+  const ignored = new Set([
+    "please", "tell", "me", "can", "you", "could", "would", "kindly",
+    "explain", "describe", "about", "something", "little", "more",
+    "mujhe", "zara", "kripya", "thoda", "thodi", "bhi", "to", "na",
+    "batao", "batana", "samjhana", "karo", "kijiye", "hain", "hai"
+  ]);
+  return tokenize(value).filter((word) => !ignored.has(word));
 }
 
 function arithmeticReply(text) {
@@ -130,13 +173,28 @@ function knowledgeReply(text) {
   }
   if (best) return best.item.reply;
 
-  const words = new Set(tokenize(q));
-  let ranked = KNOWLEDGE.map((item) => {
-    const keys = item.keys.flatMap(tokenize);
-    const score = keys.reduce((sum, word) => sum + (words.has(word) ? 1 : 0), 0);
-    return { item, score };
+  // Match the topic even when the user changes sentence order or adds polite wording.
+  const words = languageQueryTerms(q);
+  const ranked = KNOWLEDGE.map((item) => {
+    let bestScore = 0;
+    for (const key of item.keys) {
+      const terms = languageQueryTerms(key);
+      if (!terms.length) continue;
+      const matched = terms.filter((term) =>
+        words.some((word) => word === term || editDistanceAtMostOne(word, term))
+      ).length;
+      const coverage = matched / terms.length;
+      const queryCoverage = matched / Math.max(1, words.length);
+      const score = coverage * 0.7 + queryCoverage * 0.3;
+      if (score > bestScore) bestScore = score;
+    }
+    return { item, score: bestScore };
   }).sort((a, b) => b.score - a.score);
-  if (ranked[0]?.score >= 2 && ranked[0].score > ranked[1]?.score) return ranked[0].item.reply;
+
+  if (ranked[0]?.score >= 0.68 &&
+      (ranked.length === 1 || ranked[0].score - ranked[1].score >= 0.12)) {
+    return ranked[0].item.reply;
+  }
   return null;
 }
 
