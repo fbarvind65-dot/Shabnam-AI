@@ -13,18 +13,25 @@ function pairKey(a, b) { return String(a) + ":" + String(b); }
 class ContextNeuralLanguageModel {
   constructor(vocab, bigramWeights, contextWeights = {}) {
     if (!Array.isArray(vocab) || vocab.length < 4) throw new Error("Vocabulary is too small.");
-    this.vocab = vocab;
+    if (new Set(vocab).size !== vocab.length || ![BOS, EOS, UNK].every((token) => vocab.includes(token))) {
+      throw new Error("Vocabulary must contain unique tokens and all reserved tokens.");
+    }
+    this.vocab = vocab.slice();
     this.index = new Map(vocab.map((token, i) => [token, i]));
     const n = vocab.length;
     this.bigramWeights = bigramWeights || Array.from({ length: n }, () => Array(n).fill(0));
-    if (this.bigramWeights.length !== n || this.bigramWeights.some((r) => !Array.isArray(r) || r.length !== n)) {
-      throw new Error("Invalid bigram weight dimensions.");
+    if (this.bigramWeights.length !== n || this.bigramWeights.some((row) =>
+      !Array.isArray(row) || row.length !== n || row.some((x) => !Number.isFinite(x)))) {
+      throw new Error("Invalid bigram weight dimensions or values.");
     }
     this.contextWeights = Object.create(null);
     for (const [key, row] of Object.entries(contextWeights)) {
-      if (!Array.isArray(row) || row.length !== n || row.some((x) => !Number.isFinite(x))) {
+      if (!/^\d+:\d+$/u.test(key) || !Array.isArray(row) || row.length !== n ||
+          row.some((x) => !Number.isFinite(x))) {
         throw new Error("Invalid context weight row.");
       }
+      const [a, b] = key.split(":").map(Number);
+      if (a < 0 || b < 0 || a >= n || b >= n) throw new Error("Context key is outside vocabulary.");
       this.contextWeights[key] = row.slice();
     }
   }
