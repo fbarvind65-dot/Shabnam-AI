@@ -36,7 +36,9 @@ class MainActivity : Activity() {
     private lateinit var offlineStatus: TextView
     private lateinit var offlineReply: TextView
     private lateinit var offlineInput: EditText
+    private lateinit var trainedModelStatus: TextView
     private var offlineBrain: OfflineBrain? = null
+    private var trainedWordModel: WordModelRuntime? = null
     private val fileWorker = Executors.newSingleThreadExecutor()
     private var webPageReady = false
     private var pendingWake = false
@@ -85,6 +87,18 @@ class MainActivity : Activity() {
     }
 
     private fun loadOfflineBrainIfAvailable() {
+        fileWorker.execute {
+            val loaded = runCatching { WordModelRuntime.loadFromAssets(assets) }
+            runOnUiThread {
+                trainedWordModel = loaded.getOrNull()
+                trainedModelStatus.text = if (trainedWordModel != null) {
+                    "Trained word model: APK asset loaded · experimental next-word predictor only."
+                } else {
+                    "Trained word model unavailable: ${loaded.exceptionOrNull()?.message ?: "asset missing"}"
+                }
+            }
+        }
+
         val brain = OfflineBrain(this)
         offlineBrain = brain
         offlineStatus.text = "Shabnam ka local brain taiyar ho raha hai…"
@@ -195,10 +209,18 @@ class MainActivity : Activity() {
             text = "Shabnam ka apna local brain — kisi external AI model ki zaroorat nahi."
             setPadding(4, 4, 4, 4)
         }
+        trainedModelStatus = TextView(this).apply {
+            text = "Trained word model: loading from this APK…"
+            setPadding(4, 4, 4, 4)
+        }
         offlineInput = EditText(this).apply {
             hint = "Offline Shabnam se baat karo"
             minLines = 1
             maxLines = 3
+        }
+        val testTrainedModelButton = Button(this).apply {
+            text = "Test trained word model"
+            setOnClickListener { testTrainedWordModel() }
         }
         val sendButton = Button(this).apply {
             text = "Send to Offline Brain"
@@ -210,7 +232,9 @@ class MainActivity : Activity() {
         }
         offlinePanel.addView(offlineTitle)
         offlinePanel.addView(offlineStatus)
+        offlinePanel.addView(trainedModelStatus)
         offlinePanel.addView(offlineInput)
+        offlinePanel.addView(testTrainedModelButton)
         offlinePanel.addView(sendButton)
         offlinePanel.addView(offlineReply)
         brainButton.setOnClickListener {
@@ -269,6 +293,25 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun testTrainedWordModel() {
+        val prompt = offlineInput.text.toString().trim()
+        val model = trainedWordModel
+        if (model == null) {
+            offlineReply.text = "Trained model abhi load nahi hua. APK asset status check karo."
+            return
+        }
+        offlineReply.text = "Trained model ka local test chal raha hai…"
+        fileWorker.execute {
+            val result = runCatching { model.generate(prompt = prompt, maxNewTokens = 20) }
+            runOnUiThread {
+                offlineReply.text = result.fold(
+                    onSuccess = { "Experimental word-model output (semantic answer nahi):\n$it" },
+                    onFailure = { "Model test error: ${it.message}" }
+                )
+            }
+        }
+    }
 
     private fun sendOfflineMessage() {
         val prompt = offlineInput.text.toString().trim()
