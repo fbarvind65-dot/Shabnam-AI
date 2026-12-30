@@ -43,7 +43,7 @@ class WordModelRuntime private constructor(
             val a = indices[previousTwo] ?: indices.getValue(unk)
             val b = indices[previousOne] ?: indices.getValue(unk)
             val context = weights["$a:$b"]
-            val backoff = backoffWeights[b]
+            val backoff = backoffWeights[b.toString()]
             val logits = DoubleArray(vocabulary.size) { index ->
                 (backoff?.get(index) ?: 0.0) + (context?.get(index) ?: 0.0)
             }
