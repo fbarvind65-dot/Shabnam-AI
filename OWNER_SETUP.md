@@ -27,3 +27,13 @@ An existing Firebase account can be used during first setup: if account creation
 - Firebase client-side sign-up may still be technically enabled in Firebase Authentication, but additional accounts cannot claim Owner access and the app/API reject non-Owner accounts.
 - The server-side Firebase service account must remain private. Do not expose it in browser code, GitHub, or screenshots.
 - This is a single-owner access gate; it does not automatically make the Firebase project or Vercel deployment private from the internet. Protect hosting access and database rules separately.
+
+## Firestore client rules
+
+The Admin SDK bypasses Firestore client rules. Keep the owner registry server-only. Ensure no broad client rule grants access to `system/owner`; for example, in the ruleset use an explicit deny (and ensure no other overlapping allow rule grants access):
+
+```text
+match /system/owner {
+  allow read, write: if false;
+}
+```
