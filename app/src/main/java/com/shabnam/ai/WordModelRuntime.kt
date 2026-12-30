@@ -43,11 +43,13 @@ class WordModelRuntime private constructor(
             val a = indices[previousTwo] ?: indices.getValue(unk)
             val b = indices[previousOne] ?: indices.getValue(unk)
             val context = weights["$a:$b"]
-            val backoffKey: String = b.toString()
-            val backoff: DoubleArray? = backoffWeights.entries.firstOrNull { entry -> entry.key == backoffKey }?.value
+            val backoff = backoffWeights[b.toString()]
             val logits = DoubleArray(vocabulary.size) { index ->
                 (backoff?.get(index) ?: 0.0) + (context?.get(index) ?: 0.0)
             }
+            // Control tokens must never be emitted as visible words.
+            indices[bos]?.let { logits[it] = Double.NEGATIVE_INFINITY }
+            indices[unk]?.let { logits[it] = Double.NEGATIVE_INFINITY }
             val probabilities = softmax(logits.map { it / temperature }.toDoubleArray())
             val selected = sample(probabilities, random)
             val token = vocabulary[selected]
