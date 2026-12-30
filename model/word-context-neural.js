@@ -123,8 +123,11 @@ class WordContextNeuralModel {
 
   static load(path) {
     const data = JSON.parse(fs.readFileSync(path, "utf8"));
-    if (data.format !== "shabnam-word-context-neural-v2") throw new Error("Unsupported word model format.");
-    return new WordContextNeuralModel(data.vocab, data.weights, data.backoffWeights);
+    if (data.format !== "shabnam-word-context-neural-v1" &&
+        data.format !== "shabnam-word-context-neural-v2") {
+      throw new Error("Unsupported word model format.");
+    }
+    return new WordContextNeuralModel(data.vocab, data.weights, data.backoffWeights || {});
   }
 }
 
