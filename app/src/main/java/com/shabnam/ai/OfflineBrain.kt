@@ -52,7 +52,7 @@ class OfflineBrain(context: Context) {
     private fun answer(raw: String): String {
         val q = normalize(raw)
         if (q.isBlank()) return "अपना सवाल लिखो, मैं समझने की कोशिश करूँगी।"
-        codingOnlyReply(prompt)?.let { return it }
+        codingOnlyReply(raw)?.let { return it }
 
 
         arithmetic(q)?.let { return it }
