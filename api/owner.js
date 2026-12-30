@@ -60,7 +60,7 @@ module.exports = async function ownerHandler(req, res) {
   }
   const expectedKey = process.env.SHABNAM_OWNER_SETUP_KEY;
   const suppliedKey = req.headers["x-owner-setup-key"];
-  if (!expectedKey || !safeEqual(String(suppliedKey || ""), expectedKey)) {
+  if (!expectedKey || expectedKey.length < 32 || !safeEqual(String(suppliedKey || ""), expectedKey)) {
     return res.status(403).json({ error: "Owner setup key invalid hai." });
   }
   if (!body || body.action !== "claim-owner") {
