@@ -46,7 +46,7 @@ module.exports = async function ownerHandler(req, res) {
     }
     return res.status(200).json({
       configured: true,
-      setupRequired: !owner,
+      setupRequired: !owner || owner.status === "pending",
       isOwner,
       ownerId: owner ? "OWNER" : null
     });
