@@ -92,3 +92,64 @@ Keeping backups helps protect important files.
 Recycling separates materials so they can be used again.
 Trees provide shade and support ecosystems.
 Regular activity and enough sleep are parts of a healthy routine.
+भारत की राजधानी क्या है? भारत की राजधानी नई दिल्ली है।
+भारत की मुद्रा क्या है? भारत की मुद्रा भारतीय रुपया है।
+भारत का राष्ट्रीय पशु कौन है? भारत का राष्ट्रीय पशु बाघ है।
+भारत का राष्ट्रीय पक्षी कौन है? भारत का राष्ट्रीय पक्षी मोर है।
+भारत का संविधान क्या है? भारत का संविधान देश का सर्वोच्च कानून है।
+सौरमंडल में कितने ग्रह हैं? सौरमंडल में आठ ग्रह हैं।
+पृथ्वी सूर्य से कौन सा ग्रह है? पृथ्वी सूर्य से तीसरा ग्रह है।
+सौरमंडल का सबसे बड़ा ग्रह कौन है? बृहस्पति सौरमंडल का सबसे बड़ा ग्रह है।
+लाल ग्रह किसे कहते हैं? मंगल ग्रह को लाल ग्रह कहते हैं।
+चंद्रमा क्या है? चंद्रमा पृथ्वी का प्राकृतिक उपग्रह है।
+पानी का रासायनिक सूत्र क्या है? पानी का रासायनिक सूत्र H2O है।
+पानी कितने डिग्री पर जमता है? सामान्य दबाव पर पानी शून्य डिग्री सेल्सियस पर जमता है।
+पानी कितने डिग्री पर उबलता है? सामान्य दबाव पर पानी सौ डिग्री सेल्सियस पर उबलता है।
+हवा में सबसे अधिक कौन सी गैस है? हवा में सबसे अधिक नाइट्रोजन गैस है।
+पौधे भोजन कैसे बनाते हैं? पौधे प्रकाश संश्लेषण की प्रक्रिया से भोजन बनाते हैं।
+मानव हृदय का काम क्या है? मानव हृदय पूरे शरीर में रक्त पंप करता है।
+मस्तिष्क का काम क्या है? मस्तिष्क शरीर की गतिविधियों और सोच को नियंत्रित करता है।
+CPU का काम क्या है? CPU कंप्यूटर के निर्देशों को प्रोसेस करता है।
+RAM क्या है? RAM कंप्यूटर की अस्थायी कार्यशील मेमोरी है।
+इंटरनेट क्या है? इंटरनेट दुनिया भर के कंप्यूटर नेटवर्क का समूह है।
+वेब ब्राउज़र किस काम आता है? वेब ब्राउज़र का उपयोग वेबसाइट खोलने के लिए होता है।
+प्रोग्रामिंग क्या है? प्रोग्रामिंग कंप्यूटर के लिए निर्देश लिखने की प्रक्रिया है।
+जावास्क्रिप्ट कहाँ उपयोग होती है? जावास्क्रिप्ट वेब विकास में व्यापक रूप से उपयोग होती है।
+कोटलिन किस काम आती है? कोटलिन का उपयोग Android ऐप बनाने में होता है।
+मशीन लर्निंग क्या है? मशीन लर्निंग में कंप्यूटर उदाहरणों और डेटा से पैटर्न सीखता है।
+भाषा मॉडल क्या सीखता है? भाषा मॉडल शब्दों और टोकनों के क्रम के पैटर्न सीखता है।
+न्यूरल नेटवर्क क्या है? न्यूरल नेटवर्क गणितीय इकाइयों की परतों से बना मॉडल है।
+क्या छोटा भाषा मॉडल सब कुछ जानता है? नहीं, छोटा भाषा मॉडल सीमित डेटा से सीमित पैटर्न सीखता है।
+मॉडल की गुणवत्ता कैसे जाँचें? मॉडल की गुणवत्ता अनदेखे परीक्षण उदाहरणों पर जाँचनी चाहिए।
+मजबूत पासवर्ड कैसा होना चाहिए? मजबूत पासवर्ड लंबा और हर खाते के लिए अलग होना चाहिए।
+दो चरण सत्यापन क्यों उपयोगी है? दो चरण सत्यापन खाते की सुरक्षा बढ़ाने में मदद करता है।
+बैकअप क्यों जरूरी है? बैकअप महत्वपूर्ण फाइलों की अतिरिक्त सुरक्षित प्रति देता है।
+पेड़ पर्यावरण के लिए कैसे उपयोगी हैं? पेड़ छाया देते हैं और पारिस्थितिकी तंत्र को सहारा देते हैं।
+जल चक्र क्या है? जल चक्र में पानी भाप बनता है बादल बनाता है और वर्षा के रूप में लौटता है।
+सौर पैनल क्या करते हैं? सौर पैनल सूर्य के प्रकाश को बिजली में बदलते हैं।
+What is the capital of India? The capital of India is New Delhi.
+What is the currency of India? The currency of India is the Indian rupee.
+How many planets are in the solar system? There are eight planets in the solar system.
+Which planet is called the Red Planet? Mars is called the Red Planet.
+What is the largest planet? Jupiter is the largest planet in our solar system.
+What is the chemical formula of water? The chemical formula of water is H2O.
+At what temperature does water freeze? Water freezes at zero degrees Celsius at normal pressure.
+At what temperature does water boil? Water boils at one hundred degrees Celsius at normal pressure.
+What does the heart do? The heart pumps blood through the body.
+What does the brain do? The brain helps control thinking and body activities.
+What is RAM? RAM is temporary working memory in a computer.
+What does a CPU do? A CPU processes instructions in a computer.
+What is the internet? The internet connects computer networks around the world.
+What is a web browser? A web browser is software used to open websites.
+What is programming? Programming is writing instructions for a computer.
+What is machine learning? Machine learning finds patterns in examples and data.
+What is a language model? A language model learns patterns in sequences of words or tokens.
+Can a small language model answer every question? No, a small language model has limited knowledge and abilities.
+How should a model be evaluated? A model should be evaluated on examples it did not see during training.
+Why are backups useful? Backups provide an extra copy of important files.
+Why is two-factor authentication useful? Two-factor authentication adds another layer of account security.
+What do solar panels do? Solar panels convert sunlight into electrical energy.
+What is photosynthesis? Photosynthesis is the process plants use to make food from light.
+What is the Moon? The Moon is Earth's natural satellite.
+What is the role of plant roots? Plant roots absorb water and minerals from soil.
+What is the main gas in air? Nitrogen is the main gas in Earth's atmosphere.
