@@ -9,6 +9,10 @@ on:
       - "api/brain.js"
       - "api/brain.test.js"
       - "api/chat.js"
+      - "api/owner.js"
+      - "api/owner.test.js"
+      - "lib/**"
+      - "app.js"
       - ".github/workflows/test-brain.yml"
   pull_request:
     branches:
@@ -30,7 +34,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check API syntax
-        run: node --check api/chat.js
-      - name: Run Brain Engine tests
-        run: node --test api/brain.test.js
+      - name: Check API and app syntax
+        run: |
+          node --check api/chat.js
+          node --check api/owner.js
+          node --check lib/firebase-admin.js
+          node --input-type=module --check < app.js
+      - name: Run Brain and Owner tests
+        run: node --test api/brain.test.js api/owner.test.js

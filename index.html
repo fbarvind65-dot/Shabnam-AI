@@ -37,14 +37,16 @@
             <label for="authEmail">Email</label>
             <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required />
             <label for="authPassword">Password</label>
-            <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Kam se kam 6 characters" required />
-            <button id="authSubmit" class="auth-submit" type="submit">Login</button>
+            <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Kam se kam 8 characters" required />
+            <label for="ownerSetupKey" id="ownerSetupKeyLabel" hidden>Owner Setup Key (Vercel secret)</label>
+            <input id="ownerSetupKey" type="password" autocomplete="off" placeholder="First Owner setup key" hidden />
+            <button id="authSubmit" class="auth-submit" type="submit">Owner Login</button>
           </form>
           <div class="auth-actions">
             <button id="authModeButton" class="text-button" type="button">Naya account banao</button>
             <button id="authLogoutButton" class="text-button" type="button" hidden>Logout</button>
           </div>
-          <p id="authMessage" class="auth-message" role="status">Login ya register karne ke liye email aur password bharo.</p>
+          <p id="authMessage" class="auth-message" role="status">Private Owner Authentication load ho rahi hai…</p>
         </section>
 
         <section class="memory-card" aria-label="Shabnam long-term memory">
@@ -118,7 +120,7 @@
           <input id="messageInput" type="text" autocomplete="off" placeholder="Shabnam ko message likho…" maxlength="1200" />
           <button class="send-button" type="submit" aria-label="Send message">➤</button>
         </form>
-        <p class="privacy-note">Chat history is browser mein save hoti hai. AI replies ke liye server setup zaroori hai.</p>
+        <p class="privacy-note">Private Owner-only AI · Owner login required</p>
       </section>
     </main>
     <footer class="footer"><span>SHABNAM AI</span><span>Personal assistant · Early build</span></footer>

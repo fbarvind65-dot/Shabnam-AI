@@ -1,0 +1,12 @@
+{
+  "name": "shabnam-ai",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Private Shabnam AI application",
+  "scripts": {
+    "test": "node --test api/*.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.5.0"
+  }
+}

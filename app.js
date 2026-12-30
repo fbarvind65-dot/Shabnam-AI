@@ -36,47 +36,118 @@ const authModeButton = document.getElementById("authModeButton");
 const authLogoutButton = document.getElementById("authLogoutButton");
 const authState = document.getElementById("authState");
 const authMessage = document.getElementById("authMessage");
+const ownerSetupKeyInput = document.getElementById("ownerSetupKey");
 let isRegisterMode = false;
 let signedInUser = null;
+let ownerVerified = false;
+let ownerSetupRequired = false;
+let ownerModeActive = false;
+let ownerBootstrapInProgress = false;
 
 function setAuthMessage(message, isError = false) {
   authMessage.textContent = message;
   authMessage.classList.toggle("error", isError);
 }
+async function ownerRequest(method, user = null, payload = null, setupKey = "") {
+  const headers = { "Content-Type": "application/json" };
+  if (user) headers.Authorization = "Bearer " + await user.getIdToken();
+  if (setupKey) headers["X-Owner-Setup-Key"] = setupKey;
+  const response = await fetch("/api/owner", {
+    method,
+    headers,
+    cache: "no-store",
+    body: payload ? JSON.stringify(payload) : undefined
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Owner service available nahi hai.");
+  return data;
+}
 function updateAuthUI(user) {
   signedInUser = user || null;
-  if (user) {
-    authTitle.textContent = "Shabnam account";
-    authState.textContent = "Signed in: " + user.email;
+  if (user && ownerVerified) {
+    authTitle.textContent = "Shabnam Owner Account";
+    authState.textContent = "OWNER · " + user.email;
     authForm.hidden = true;
     authModeButton.hidden = true;
     authLogoutButton.hidden = false;
-    setAuthMessage("Login successful. Account authentication is active.");
+    setAuthMessage("Owner authentication verified. Private Owner Mode ready.");
   } else {
-    authTitle.textContent = isRegisterMode ? "Naya Shabnam account banao" : "Shabnam account mein login karo";
-    authState.textContent = "Not signed in";
+    authTitle.textContent = ownerSetupRequired ? "Pehla Owner Account banao" : "Owner account mein login karo";
+    authState.textContent = ownerSetupRequired ? "First Owner Setup" : "Owner access only";
     authForm.hidden = false;
-    authSubmit.textContent = isRegisterMode ? "Create account" : "Login";
+    authSubmit.textContent = isRegisterMode ? "Create Owner Account" : "Owner Login";
     authPassword.autocomplete = isRegisterMode ? "new-password" : "current-password";
-    authModeButton.hidden = false;
-    authModeButton.textContent = isRegisterMode ? "Pehle se account hai? Login" : "Naya account banao";
+    ownerSetupKeyInput.hidden = !isRegisterMode;
+    document.getElementById("ownerSetupKeyLabel").hidden = !isRegisterMode;
+    ownerSetupKeyInput.required = isRegisterMode;
+    authModeButton.hidden = !ownerSetupRequired;
+    authModeButton.textContent = isRegisterMode ? "Owner Login" : "First Owner Setup";
     authLogoutButton.hidden = true;
+  }
+}
+async function refreshOwnerSetupStatus() {
+  try {
+    const status = await ownerRequest("GET");
+    ownerSetupRequired = status.setupRequired === true;
+    if (!ownerSetupRequired) isRegisterMode = false;
+    updateAuthUI(null);
+    if (status.configured === false) {
+      setAuthMessage("Owner backend configure nahi hai. Deployment secrets set karne honge.", true);
+    } else if (ownerSetupRequired) {
+      setAuthMessage("Pehla Owner account setup karne ke liye email, password aur setup key bharo.");
+    } else {
+      setAuthMessage("Owner account se login karo. Naya registration band hai.");
+    }
+  } catch (error) {
+    ownerSetupRequired = false;
+    isRegisterMode = false;
+    updateAuthUI(null);
+    setAuthMessage(error.message, true);
   }
 }
 if (firebaseServices?.auth) {
   onAuthStateChanged(firebaseServices.auth, async (user) => {
-    updateAuthUI(user);
-    await loadCloudHistory(user);
-    await loadCloudMemories(user);
+    if (user && ownerBootstrapInProgress) return;
+    if (user) {
+      try {
+        const status = await ownerRequest("GET", user);
+        if (!status.isOwner) {
+          ownerVerified = false;
+          await signOut(firebaseServices.auth);
+          setAuthMessage("Yeh account Owner nahi hai. Sirf registered Owner login kar sakta hai.", true);
+          return;
+        }
+        ownerVerified = true;
+        ownerSetupRequired = false;
+        isRegisterMode = false;
+        updateAuthUI(user);
+        await loadCloudHistory(user);
+        await loadCloudMemories(user);
+      } catch (error) {
+        ownerVerified = false;
+        await signOut(firebaseServices.auth);
+        await refreshOwnerSetupStatus();
+        setAuthMessage(error.message, true);
+      }
+    } else {
+      ownerVerified = false;
+      updateAuthUI(null);
+      await refreshOwnerSetupStatus();
+      await loadCloudHistory(null);
+      await loadCloudMemories(null);
+    }
   }, (error) => {
+    ownerVerified = false;
     setAuthMessage("Authentication status error: " + error.message, true);
   });
 } else {
   setAuthMessage("Firebase connect nahi hua. Page reload karke check karo.", true);
 }
 authModeButton.addEventListener("click", () => {
+  if (!ownerSetupRequired) return;
   isRegisterMode = !isRegisterMode;
   updateAuthUI(signedInUser);
+  setAuthMessage(isRegisterMode ? "First Owner setup: setup key bhi bharna zaroori hai." : "Owner Login");
 });
 authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -86,31 +157,66 @@ authForm.addEventListener("submit", async (event) => {
   }
   const email = authEmail.value.trim();
   const password = authPassword.value;
+  const setupKey = ownerSetupKeyInput.value.trim();
+  if (isRegisterMode && !ownerSetupRequired) {
+    setAuthMessage("Owner registration pehle hi lock ho chuka hai.", true);
+    return;
+  }
+  if (isRegisterMode && !setupKey) {
+    setAuthMessage("Vercel mein set ki hui Owner Setup Key dalo.", true);
+    return;
+  }
   authSubmit.disabled = true;
-  setAuthMessage(isRegisterMode ? "Account ban raha hai…" : "Login ho raha hai…");
+  ownerBootstrapInProgress = isRegisterMode;
+  setAuthMessage(isRegisterMode ? "First Owner account secure ho raha hai…" : "Owner login verify ho raha hai…");
   try {
+    let credential;
     if (isRegisterMode) {
-      await createUserWithEmailAndPassword(firebaseServices.auth, email, password);
+      try {
+        credential = await createUserWithEmailAndPassword(firebaseServices.auth, email, password);
+      } catch (error) {
+        if (error.code !== "auth/email-already-in-use") throw error;
+        credential = await signInWithEmailAndPassword(firebaseServices.auth, email, password);
+      }
+      await ownerRequest("POST", credential.user, { action: "claim-owner" }, setupKey);
+      await credential.user.getIdToken(true);
+      ownerVerified = true;
+      ownerSetupRequired = false;
+      isRegisterMode = false;
+      ownerSetupKeyInput.value = "";
     } else {
-      await signInWithEmailAndPassword(firebaseServices.auth, email, password);
+      credential = await signInWithEmailAndPassword(firebaseServices.auth, email, password);
+      const status = await ownerRequest("GET", credential.user);
+      if (!status.isOwner) {
+        await signOut(firebaseServices.auth);
+        throw new Error("Yeh account Owner nahi hai. Owner account se login karo.");
+      }
+      ownerVerified = true;
     }
     authPassword.value = "";
+    updateAuthUI(firebaseServices.auth.currentUser);
+    await loadCloudHistory(firebaseServices.auth.currentUser);
+    await loadCloudMemories(firebaseServices.auth.currentUser);
   } catch (error) {
     const messages = {
-      "auth/email-already-in-use": "Is email par account pehle se hai. Login karo.",
+      "auth/email-already-in-use": "Is email par account hai. Owner setup ke liye usi account se login karke setup key do.",
       "auth/invalid-email": "Email address sahi nahi lag raha.",
       "auth/weak-password": "Password kam se kam 6 characters ka rakho.",
       "auth/invalid-credential": "Email ya password sahi nahi hai.",
       "auth/network-request-failed": "Internet connection check karke dobara try karo.",
       "auth/too-many-requests": "Bahut attempts hue. Thodi der baad try karo."
     };
-    setAuthMessage(messages[error.code] || ("Login error: " + error.message), true);
+    setAuthMessage(messages[error.code] || error.message || "Owner authentication fail hui.", true);
+    if (firebaseServices.auth.currentUser && !ownerVerified) await signOut(firebaseServices.auth);
   } finally {
+    ownerBootstrapInProgress = false;
     authSubmit.disabled = false;
   }
 });
 authLogoutButton.addEventListener("click", async () => {
   try {
+    ownerVerified = false;
+    ownerModeActive = false;
     await signOut(firebaseServices.auth);
   } catch (error) {
     setAuthMessage("Logout error: " + error.message, true);
@@ -549,6 +655,17 @@ function askNativeOffline(message) {
 async function sendMessage(text) {
   const clean = text.trim();
   if (!clean) return;
+  if (!ownerVerified) {
+    addMessage("Pehle Owner Account se login karo.", "assistant");
+    return;
+  }
+  if (clean.toUpperCase() === "AS63AS") {
+    ownerModeActive = true;
+    addMessage("Shabnam Owner Mode active hai. Owner authentication verified.", "assistant");
+    $("voiceStatus").textContent = "OWNER MODE · Private session active.";
+    authState.textContent = "OWNER MODE · " + (signedInUser?.email || "OWNER");
+    return;
+  }
   addMessage(clean, "user");
   input.value = "";
   input.disabled = true;
@@ -570,7 +687,7 @@ async function sendMessage(text) {
       mode: "same-origin",
       credentials: "same-origin",
       cache: "no-store",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + await firebaseServices.auth.currentUser.getIdToken() },
       body: JSON.stringify({ messages: conversation, memories: savedMemories.map(({ category, text }) => ({ category, text })).slice(0, 50) })
     });
     const data = await response.json().catch(() => ({}));

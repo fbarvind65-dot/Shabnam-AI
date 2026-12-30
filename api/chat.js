@@ -1,4 +1,5 @@
 const { answer } = require("./brain");
+const { verifyOwnerRequest } = require("../lib/firebase-admin");
 
 const MAX_MESSAGE_LENGTH = 1800;
 const MAX_MESSAGES = 12;
@@ -28,6 +29,12 @@ module.exports = async function handler(req, res) {
   if (typeof body === "string") {
     try { body = JSON.parse(body); }
     catch { return res.status(400).json({ error: "Invalid JSON request." }); }
+  }
+
+  try {
+    await verifyOwnerRequest(req);
+  } catch (error) {
+    return res.status(401).json({ error: "Owner authentication required." });
   }
 
   const incoming = Array.isArray(body && body.messages) ? body.messages : [];
