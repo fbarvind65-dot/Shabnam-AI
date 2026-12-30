@@ -31,6 +31,19 @@ class WordModelRuntimeTest {
     }
 
     @Test
+    fun neverEmitsInternalControlTokens() {
+        val reservedBiased = modelV2.replace(
+            "\"0:0\":[0,0,0,4,0]",
+            "\"0:0\":[100,0,100,10,0]"
+        )
+        val output = WordModelRuntime.load(reservedBiased)
+            .generate(maxNewTokens = 1, random = Random(7))
+        assertFalse(output.contains("<BOS>"))
+        assertFalse(output.contains("<UNK>"))
+        assertEquals("नमस्ते", output)
+    }
+
+    @Test
     fun acceptsLegacyV1WithoutBackoffWeights() {
         val legacy = modelV2
             .replace("shabnam-word-context-neural-v2", "shabnam-word-context-neural-v1")
