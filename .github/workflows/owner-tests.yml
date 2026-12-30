@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - "api/*.test.js"
       - "api/owner.js"
-      - "api/owner.test.js"
       - "lib/**"
       - ".github/workflows/owner-tests.yml"
   pull_request:
     paths:
+      - "api/*.test.js"
       - "api/owner.js"
-      - "api/owner.test.js"
       - "lib/**"
       - ".github/workflows/owner-tests.yml"
 
@@ -23,5 +23,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run Owner security tests
-        run: node --test api/owner.test.js
+      - name: Run Owner security and API integration tests
+        run: node --test api/*.test.js
