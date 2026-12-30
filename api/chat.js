@@ -10,8 +10,9 @@ module.exports = async function handler(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
       ok: true,
-      service: "shabnam-self-brain",
-      engine: "shabnam-core-local-v1",
+      service: "shabnam-coding-specialist",
+      mode: "coding-specialist",
+      engine: "shabnam-coding-core-v1",
       provider: "none",
       externalAi: false,
       geminiConnected: false,
@@ -53,7 +54,8 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       reply,
       needsModel: false,
-      engine: "shabnam-core-local-v1",
+      mode: "coding-specialist",
+      engine: "shabnam-coding-core-v1",
       externalAi: false
     });
   } catch (error) {
