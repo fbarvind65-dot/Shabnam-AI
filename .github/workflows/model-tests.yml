@@ -23,11 +23,16 @@ jobs:
         run: node --test model/evaluate.test.js
       - name: Test corpus preparation
         run: node --test model/prepare-corpus.test.js
+      - name: Test held-out training pipeline
+        run: node --test model/train-and-evaluate.test.js
       - name: Train starter model
         run: node model/train.js model/corpus.txt /tmp/shabnam-model.json
       - name: Train context model
         run: node model/train-context.js model/corpus.txt /tmp/shabnam-context-model.json
+      - name: Train and evaluate held-out corpus
+        run: node model/train-and-evaluate.js model/corpus.txt /tmp/shabnam-evaluated-model.json
       - name: Verify saved models
         run: |
           node -e "const {TinyNeuralLanguageModel}=require('./model/tiny-neural'); const m=TinyNeuralLanguageModel.load('/tmp/shabnam-model.json'); if(!m.vocab.length) process.exit(1); console.log('Tiny model verified:',m.vocab.length,'tokens')"
           node -e "const {ContextNeuralLanguageModel}=require('./model/context-neural'); const m=ContextNeuralLanguageModel.load('/tmp/shabnam-context-model.json'); if(!m.vocab.length) process.exit(1); console.log('Context model verified:',m.vocab.length,'tokens')"
+          node -e "const {ContextNeuralLanguageModel}=require('./model/context-neural'); const m=ContextNeuralLanguageModel.load('/tmp/shabnam-evaluated-model.json'); if(!m.vocab.length) process.exit(1); console.log('Evaluated model verified:',m.vocab.length,'tokens')"
