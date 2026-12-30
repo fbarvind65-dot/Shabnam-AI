@@ -3,7 +3,6 @@ package com.shabnam.ai
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
-import java.util.Locale
 import kotlin.math.exp
 import kotlin.random.Random
 
