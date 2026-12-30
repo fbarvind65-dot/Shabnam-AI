@@ -1,5 +1,6 @@
 package com.shabnam.ai
 
+import android.content.res.AssetManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
@@ -101,6 +102,15 @@ class WordModelRuntime private constructor(
     companion object {
         private val TOKEN_REGEX = Regex("[\\p{L}\\p{M}\\p{N}]+|[^\\s]")
         private val CLOSING_PUNCTUATION = setOf(".", ",", "!", "?", ";", ":", "%", ")", "]", "}", "।", "॥")
+
+        /** Loads the packaged model from the app's read-only assets directory. */
+        fun loadFromAssets(
+            assets: AssetManager,
+            fileName: String = "shabnam-word-model.json"
+        ): WordModelRuntime {
+            val json = assets.open(fileName).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            return load(json)
+        }
 
         /** Loads format v1 or v2 exported by model/word-context-neural.js. */
         fun load(json: String): WordModelRuntime {
