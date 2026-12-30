@@ -663,6 +663,7 @@ async function sendMessage(text) {
     ownerModeActive = true;
     addMessage("Shabnam Owner Mode active hai. Owner authentication verified.", "assistant");
     $("voiceStatus").textContent = "OWNER MODE · Private session active.";
+    authState.textContent = "OWNER MODE · " + (signedInUser?.email || "OWNER");
     return;
   }
   addMessage(clean, "user");
