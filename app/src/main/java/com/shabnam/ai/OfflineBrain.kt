@@ -163,7 +163,7 @@ class OfflineBrain(context: Context) {
         if (Regex("ethical hacking|cybersecurity|साइबर सुरक्षा|हैकिंग").containsMatchIn(q)) {
             return "मैं केवल authorized defensive security, secure coding और code review में मदद कर सकती हूँ। बिना अनुमति access, malware या credential theft में मदद नहीं करूँगी।"
         }
-        val coding = Regex("code|coding|program|debug|error|bug|test|app|android|website|api|database|github|build|deploy|कोड|प्रोग्राम|ऐप|वेबसाइट|एरर|डिबग|गिटहब").containsMatchIn(q)
+        val coding = Regex("code|coding|program|debug|error|bug|test|\\bapp\\b|application|android|website|\\bapi\\b|database|github|build|deploy|कोड|प्रोग्राम|ऐप|वेबसाइट|एरर|डिबग|गिटहब").containsMatchIn(q)
         if (!coding) return "Shabnam अब Coding Specialist Mode में है। मैं programming, debugging, testing, Android, web, API और GitHub tasks पर focus करती हूँ। अपना coding task या code भेजो।"
         if (Regex("hello world|first program|पहला प्रोग्राम").containsMatchIn(q)) {
             return when {
