@@ -64,7 +64,7 @@ require.cache[firebaseAdminPath] = {
   exports: {
     getAdminServices: () => services,
     verifyOwnerRequest: async (req) => {
-      const match = String(req.headers.authorization || "").match(/^Bearer\\s+(.+)$/i);
+      const match = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
       if (!match) throw new Error("missing token");
       const decoded = await services.auth.verifyIdToken(match[1]);
       if (!isOwnerRecord(ownerRecord, decoded)) throw new Error("not owner");
