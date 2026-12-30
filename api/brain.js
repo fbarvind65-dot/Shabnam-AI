@@ -61,7 +61,7 @@ const KNOWLEDGE = [
 ];
 
 const STOP_WORDS = new Set([
-  "kya", "hai", "hain", "ka", "ki", "ke", "ko", "me", "mein", "aur", " batao",
+  "kya", "hai", "hain", "ka", "ki", "ke", "ko", "me", "mein", "aur", "batao",
   "mujhe", "please", "plz", "the", "is", "a", "an", "of", "what", "how", "tell",
   "about", "explain", "करो", "बताओ", "क्या", "है", "हैं", "का", "की", "के", "में",
   "मुझे", "और", "एक", "के", "लिए", "कैसे"
@@ -76,7 +76,12 @@ const WORD_ALIASES = new Map(Object.entries({
   "btao": "batao", "kese": "kaise", "kaise": "kaise", "kyu": "kyon",
   "q": "kyon", "kyo": "kyon", "kon": "kaun", "koun": "kaun",
   "rajdhani": "rajdhani", "capital": "capital", "explain": "samjhana",
-  "describe": "samjhana", "meaning": "matlab", "matlab": "matlab"
+  "describe": "samjhana", "meaning": "matlab", "matlab": "matlab",
+  "sooraj": "suraj", "suraaj": "suraj", "paani": "pani", "panee": "pani",
+  "chaand": "chand", "chandra": "chand", "dimaag": "dimag", "dिमाग": "dimag",
+  "bharath": "bharat", "bhaarat": "bharat", "rajdhani": "rajdhani",
+  "samjhaao": "samjhana", "samjhaana": "samjhana", "bataiye": "batao",
+  "batayiye": "batao", "kyaa": "kya", "kaunse": "kaun"
 }));
 
 function normalize(value) {
