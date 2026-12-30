@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const { getAdminServices } = require("../lib/firebase-admin");
+const { isOwnerRecord } = require("../lib/owner-security");
 
 function safeEqual(left, right) {
   if (typeof left !== "string" || typeof right !== "string" || !left || !right) return false;
@@ -39,7 +40,7 @@ module.exports = async function ownerHandler(req, res) {
     if (token && owner && owner.status === "active") {
       try {
         const decoded = await services.auth.verifyIdToken(token);
-        isOwner = decoded.uid === owner.uid && decoded.owner === true;
+        isOwner = isOwnerRecord(owner, decoded);
       } catch {
         isOwner = false;
       }
