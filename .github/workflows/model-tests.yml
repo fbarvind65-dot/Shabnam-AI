@@ -21,6 +21,8 @@ jobs:
         run: node --test model/context-neural.test.js
       - name: Evaluate context model
         run: node --test model/evaluate.test.js
+      - name: Test corpus preparation
+        run: node --test model/prepare-corpus.test.js
       - name: Train starter model
         run: node model/train.js model/corpus.txt /tmp/shabnam-model.json
       - name: Train context model
