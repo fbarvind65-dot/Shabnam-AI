@@ -39,6 +39,6 @@ jobs:
           node --check api/chat.js
           node --check api/owner.js
           node --check lib/firebase-admin.js
-          node --check app.js
+          node --input-type=module --check < app.js
       - name: Run Brain and Owner tests
         run: node --test api/brain.test.js api/owner.test.js
