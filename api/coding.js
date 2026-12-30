@@ -2,7 +2,7 @@ function answerCoding(text) {
   const q = String(text || '').trim();
   if (/^(hi|hello|hey|namaste|नमस्ते)$/i.test(q)) return 'Namaste! Shabnam Coding Specialist Mode mein hai. Code, bug, test ya app task bhejo.';
   if (/ethical hacking|cybersecurity|हैकिंग|साइबर सुरक्षा/i.test(q)) return 'Main authorized defensive security, secure coding aur code review mein madad karungi. Unauthorized access, malware ya credential theft mein nahi.';
-  if (!/code|coding|program|debug|error|bug|test|\\bapp\\b|application|android|website|\\bapi\\b|database|github|build|deploy|कोड|प्रोग्राम|ऐप|वेबसाइट|एरर|डिबग|गिटहब/i.test(q)) return 'Shabnam ab Coding Specialist Mode mein hai. Main programming, debugging, testing, Android, web, API aur GitHub tasks par focus karti hoon.';
+  if (!/code|coding|program|debug|error|bug|test|\bapp\b|application|android|website|\bapi\b|database|github|build|deploy|कोड|प्रोग्राम|ऐप|वेबसाइट|एरर|डिबग|गिटहब/i.test(q)) return 'Shabnam ab Coding Specialist Mode mein hai. Main programming, debugging, testing, Android, web, API aur GitHub tasks par focus karti hoon.';
   if (/hello world|first program|पहला प्रोग्राम/i.test(q)) {
     if (/kotlin/i.test(q)) return 'Kotlin:\n```kotlin\nfun main() { println("Hello, world!") }\n```';
     if (/javascript|\bjs\b/i.test(q)) return 'JavaScript:\n```javascript\nconsole.log("Hello, world!");\n```';
