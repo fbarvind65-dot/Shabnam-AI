@@ -52,3 +52,13 @@ jobs:
           node -e "const {WordContextNeuralModel}=require('./model/word-context-neural'); const m=WordContextNeuralModel.load('/tmp/shabnam-word-model.json'); if(!m.vocab.length) process.exit(1); console.log('Word model verified:',m.vocab.length,'tokens')"
           node -e "const {WordContextNeuralModel}=require('./model/word-context-neural'); const m=WordContextNeuralModel.load('/tmp/shabnam-word-evaluated.json'); if(!m.vocab.length) process.exit(1); console.log('Evaluated word model verified:',m.vocab.length,'tokens')"
           node -e "const {ContextNeuralLanguageModel}=require('./model/context-neural'); const m=ContextNeuralLanguageModel.load('/tmp/shabnam-evaluated-model.json'); if(!m.vocab.length) process.exit(1); console.log('Evaluated model verified:',m.vocab.length,'tokens')"
+
+      - name: Upload trained Shabnam word-model artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: shabnam-word-model-experiment
+          path: |
+            /tmp/shabnam-word-model.json
+            /tmp/shabnam-word-evaluated.json
+          if-no-files-found: error
+          retention-days: 14
