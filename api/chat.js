@@ -4,7 +4,7 @@ const MAX_MESSAGE_LENGTH = 1800;
 const MAX_MESSAGES = 12;
 const MAX_MEMORIES = 30;
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-const CODING_INTENT = /code|coding|program|debug|error|bug|test|\\bapp\\b|application|android|website|\\bapi\\b|database|github|build|deploy|kotlin|javascript|python|java|कोड|प्रोग्राम|ऐप|वेबसाइट|एरर|डिबग|गिटहब/i;
+const CODING_INTENT = /code|coding|program|debug|error|bug|test|\bapp\b|application|android|website|\bapi\b|database|github|build|deploy|kotlin|javascript|python|java|कोड|प्रोग्राम|ऐप|वेबसाइट|एरर|डिबग|गिटहब/i;
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -73,7 +73,7 @@ module.exports = async function handler(req, res) {
     role: item.role === "assistant" ? "model" : "user",
     parts: [{ text: item.content }]
   }));
-  const memoryText = memories.map((item) => "[" + item.category + "] " + item.text).join("\\n");
+  const memoryText = memories.map((item) => "[" + item.category + "] " + item.text).join("\n");
   const systemInstruction = [
     "You are Shabnam, a coding specialist. Answer programming, debugging, testing, code review, Android, web, API, database, and GitHub engineering tasks only.",
     "Give correct, runnable code with language labels, explain assumptions, and include tests or verification steps for non-trivial changes.",
@@ -81,8 +81,8 @@ module.exports = async function handler(req, res) {
     "For cybersecurity, help only with authorized defensive security, secure coding, and code review. Do not assist unauthorized access, malware, credential theft, or evasion.",
     "Never claim code was executed, tested, deployed, or changed unless a tool actually did it.",
     "Use the conversation's language where practical. Keep secrets, API keys, and credentials out of generated output.",
-    memoryText ? "Relevant user-provided project context:\\n" + memoryText : ""
-  ].filter(Boolean).join("\\n");
+    memoryText ? "Relevant user-provided project context:\n" + memoryText : ""
+  ].filter(Boolean).join("\n");
 
   try {
     const response = await fetch(
