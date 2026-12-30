@@ -46,3 +46,20 @@ test("rejects malformed word model weights", () => {
   assert.throws(() => new WordContextNeuralModel(vocab, { "99:0": [0, 0, 0, 0] }), /Invalid word context/);
   assert.throws(() => new WordContextNeuralModel(vocab, {}, { "99": [0, 0, 0, 0] }), /Invalid word backoff/);
 });
+
+test("loads earlier v1 word model files with an empty backoff layer", () => {
+  const file = path.join(os.tmpdir(), "shabnam-word-model-v1-test.json");
+  const legacy = {
+    format: "shabnam-word-context-neural-v1",
+    tokenizer: "unicode-word-v1",
+    vocab: ["<BOS>", "<EOS>", "<UNK>", "hello"],
+    weights: { "0:0": [0, 1, 0, 0] }
+  };
+  try {
+    fs.writeFileSync(file, JSON.stringify(legacy), "utf8");
+    const restored = WordContextNeuralModel.load(file);
+    assert.ok(restored.nextDistribution("<BOS>", "<BOS>").every(Number.isFinite));
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+});
