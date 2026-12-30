@@ -24,7 +24,7 @@ function prepareCorpus(lines, options = {}) {
   const unique = [];
   const seen = new Set();
   for (const raw of lines) {
-    const line = String(raw ?? "").normalize("NFC").trim().replace(/\\s+/gu, " ");
+    const line = String(raw ?? "").normalize("NFC").trim().replace(/\s+/gu, " ");
     const key = line.toLocaleLowerCase();
     if (!line || seen.has(key)) continue;
     seen.add(key);
