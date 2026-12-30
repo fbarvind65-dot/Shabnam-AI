@@ -19,6 +19,10 @@ jobs:
         run: node --test model/tiny-neural.test.js
       - name: Test Unicode word tokenizer
         run: node --test model/word-tokenizer.test.js
+      - name: Test training corpus quality report
+        run: node --test model/analyze-corpus.test.js
+      - name: Report starter corpus coverage
+        run: node model/analyze-corpus.js model/corpus.txt
       - name: Test trainable word-context model
         run: node --test model/word-context-neural.test.js
       - name: Test word model evaluation
