@@ -17,6 +17,8 @@ jobs:
           node-version: 20
       - name: Test tokenizer and first neural model
         run: node --test model/tiny-neural.test.js
+      - name: Test Unicode word tokenizer
+        run: node --test model/word-tokenizer.test.js
       - name: Test two-character context model
         run: node --test model/context-neural.test.js
       - name: Evaluate context model
