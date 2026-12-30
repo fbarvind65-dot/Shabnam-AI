@@ -23,7 +23,11 @@ test("context model saves and loads without losing learned weights", () => {
   assert.deepEqual(restored.toJSON(), model.toJSON());
 });
 
-test("context model rejects empty training data and malformed weights", () => {
+test("context model rejects empty data and malformed model structures", () => {
   assert.throws(() => ContextNeuralLanguageModel.fromTexts([" "]), /at least one/);
-  assert.throws(() => new ContextNeuralLanguageModel(["<BOS>", "<EOS>", "<UNK>", "a"], [[0]]), /dimensions/);
+  const vocab = ["<BOS>", "<EOS>", "<UNK>", "a"];
+  assert.throws(() => new ContextNeuralLanguageModel(vocab, [[0]]), /dimensions/);
+  assert.throws(() => new ContextNeuralLanguageModel(vocab, Array.from({length:4},()=>[0,0,0,0]), {"9:1":[0,0,0,0]}), /outside vocabulary/);
+  assert.throws(() => new ContextNeuralLanguageModel(vocab, Array.from({length:4},()=>[0,0,0,0]), {"0:1":[0,0,NaN,0]}), /Invalid context/);
+  assert.throws(() => new ContextNeuralLanguageModel(["<BOS>","<BOS>","<EOS>","<UNK>"], Array.from({length:4},()=>[0,0,0,0])), /unique tokens/);
 });
