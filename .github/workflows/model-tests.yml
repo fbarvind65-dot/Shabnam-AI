@@ -2,7 +2,7 @@ name: Shabnam Tiny Model Tests
 
 on:
   push:
-    branches: [main, "feature/shabnam-tiny-neural-model"]
+    branches: [main, "feature/shabnam-tiny-neural-model", "feature/shabnam-android-word-model-runtime"]
     paths: ["model/**", ".github/workflows/model-tests.yml"]
   pull_request:
     paths: ["model/**", ".github/workflows/model-tests.yml"]
