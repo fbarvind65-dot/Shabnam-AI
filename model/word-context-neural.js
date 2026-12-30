@@ -19,7 +19,7 @@ class WordContextNeuralModel {
     this.weights = Object.create(null);
     this.backoffWeights = Object.create(null);
     for (const [key, row] of Object.entries(weights)) {
-      const match = /^(\\d+):(\\d+)$/u.exec(key);
+      const match = /^(\d+):(\d+)$/u.exec(key);
       if (!match || Number(match[1]) >= vocab.length || Number(match[2]) >= vocab.length ||
           !Array.isArray(row) || row.length !== vocab.length || row.some((v) => !Number.isFinite(v))) {
         throw new Error("Invalid word context weights.");
@@ -27,7 +27,7 @@ class WordContextNeuralModel {
       this.weights[key] = row.slice();
     }
     for (const [key, row] of Object.entries(backoffWeights)) {
-      if (!/^\\d+$/u.test(key) || Number(key) >= vocab.length ||
+      if (!/^\d+$/u.test(key) || Number(key) >= vocab.length ||
           !Array.isArray(row) || row.length !== vocab.length || row.some((v) => !Number.isFinite(v))) {
         throw new Error("Invalid word backoff weights.");
       }
