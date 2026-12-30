@@ -205,6 +205,9 @@ function answer(text, memories = [], conversation = []) {
   const q = normalize(text);
   if (!q) return "अपना सवाल लिखो, मैं समझने की कोशिश करूँगी।";
 
+  const codingReply = require("./coding").answerCoding(text);
+  if (codingReply !== null) return codingReply;
+
   // Answer each clearly separated question instead of silently handling only the last topic.
   const parts = String(text).split(/(?<=[?।!])\s+/u).map((part) => part.trim()).filter(Boolean);
   if (parts.length > 1) {
