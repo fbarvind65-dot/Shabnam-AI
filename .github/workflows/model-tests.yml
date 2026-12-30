@@ -21,6 +21,8 @@ jobs:
         run: node --test model/word-tokenizer.test.js
       - name: Test trainable word-context model
         run: node --test model/word-context-neural.test.js
+      - name: Test word model evaluation
+        run: node --test model/evaluate-word.test.js
       - name: Test two-character context model
         run: node --test model/context-neural.test.js
       - name: Evaluate context model
@@ -35,6 +37,8 @@ jobs:
         run: node model/train-context.js model/corpus.txt /tmp/shabnam-context-model.json
       - name: Train word-context model
         run: node model/train-word.js model/corpus.txt /tmp/shabnam-word-model.json
+      - name: Train and evaluate word model
+        run: node model/train-word-evaluate.js model/corpus.txt /tmp/shabnam-word-evaluated.json
       - name: Train and evaluate held-out corpus
         run: node model/train-and-evaluate.js model/corpus.txt /tmp/shabnam-evaluated-model.json
       - name: Verify saved models
@@ -42,4 +46,5 @@ jobs:
           node -e "const {TinyNeuralLanguageModel}=require('./model/tiny-neural'); const m=TinyNeuralLanguageModel.load('/tmp/shabnam-model.json'); if(!m.vocab.length) process.exit(1); console.log('Tiny model verified:',m.vocab.length,'tokens')"
           node -e "const {ContextNeuralLanguageModel}=require('./model/context-neural'); const m=ContextNeuralLanguageModel.load('/tmp/shabnam-context-model.json'); if(!m.vocab.length) process.exit(1); console.log('Context model verified:',m.vocab.length,'tokens')"
           node -e "const {WordContextNeuralModel}=require('./model/word-context-neural'); const m=WordContextNeuralModel.load('/tmp/shabnam-word-model.json'); if(!m.vocab.length) process.exit(1); console.log('Word model verified:',m.vocab.length,'tokens')"
+          node -e "const {WordContextNeuralModel}=require('./model/word-context-neural'); const m=WordContextNeuralModel.load('/tmp/shabnam-word-evaluated.json'); if(!m.vocab.length) process.exit(1); console.log('Evaluated word model verified:',m.vocab.length,'tokens')"
           node -e "const {ContextNeuralLanguageModel}=require('./model/context-neural'); const m=ContextNeuralLanguageModel.load('/tmp/shabnam-evaluated-model.json'); if(!m.vocab.length) process.exit(1); console.log('Evaluated model verified:',m.vocab.length,'tokens')"
