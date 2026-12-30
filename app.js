@@ -42,6 +42,7 @@ let signedInUser = null;
 let ownerVerified = false;
 let ownerSetupRequired = false;
 let ownerModeActive = false;
+let ownerBootstrapInProgress = false;
 
 function setAuthMessage(message, isError = false) {
   authMessage.textContent = message;
@@ -106,6 +107,7 @@ async function refreshOwnerSetupStatus() {
 }
 if (firebaseServices?.auth) {
   onAuthStateChanged(firebaseServices.auth, async (user) => {
+    if (user && ownerBootstrapInProgress) return;
     if (user) {
       try {
         const status = await ownerRequest("GET", user);
@@ -165,6 +167,7 @@ authForm.addEventListener("submit", async (event) => {
     return;
   }
   authSubmit.disabled = true;
+  ownerBootstrapInProgress = isRegisterMode;
   setAuthMessage(isRegisterMode ? "First Owner account secure ho raha hai…" : "Owner login verify ho raha hai…");
   try {
     let credential;
@@ -206,6 +209,7 @@ authForm.addEventListener("submit", async (event) => {
     setAuthMessage(messages[error.code] || error.message || "Owner authentication fail hui.", true);
     if (firebaseServices.auth.currentUser && !ownerVerified) await signOut(firebaseServices.auth);
   } finally {
+    ownerBootstrapInProgress = false;
     authSubmit.disabled = false;
   }
 });
