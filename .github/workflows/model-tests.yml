@@ -23,6 +23,8 @@ jobs:
         run: node --test model/word-context-neural.test.js
       - name: Test word model evaluation
         run: node --test model/evaluate-word.test.js
+      - name: Test local word-model inference
+        run: node --test model/predict-word.test.js
       - name: Test two-character context model
         run: node --test model/context-neural.test.js
       - name: Evaluate context model
@@ -37,6 +39,8 @@ jobs:
         run: node model/train-context.js model/corpus.txt /tmp/shabnam-context-model.json
       - name: Train word-context model
         run: node model/train-word.js model/corpus.txt /tmp/shabnam-word-model.json
+      - name: Run local word-model inference smoke test
+        run: node model/predict-word.js /tmp/shabnam-word-model.json "नमस्ते शबनम"
       - name: Train and evaluate word model
         run: node model/train-word-evaluate.js model/corpus.txt /tmp/shabnam-word-evaluated.json
       - name: Train and evaluate held-out corpus
