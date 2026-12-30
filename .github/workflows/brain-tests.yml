@@ -20,6 +20,12 @@ jobs:
         with:
           node-version: "22"
       - name: Run Shabnam brain tests
-        run: node --test api/brain.test.js
+        run: node --test api/brain.test.js api/owner.test.js
+      - name: Check JavaScript syntax
+        run: |
+          node --check api/owner.js
+          node --check api/chat.js
+          node --check lib/firebase-admin.js
+          node --check app.js
 
 # Ensure the brain test workflow stays enabled for the independent core.
