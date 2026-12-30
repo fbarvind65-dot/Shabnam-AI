@@ -52,6 +52,8 @@ class OfflineBrain(context: Context) {
     private fun answer(raw: String): String {
         val q = normalize(raw)
         if (q.isBlank()) return "अपना सवाल लिखो, मैं समझने की कोशिश करूँगी।"
+        codingOnlyReply(prompt)?.let { return it }
+
 
         arithmetic(q)?.let { return it }
 
@@ -150,6 +152,37 @@ class OfflineBrain(context: Context) {
             else -> return null
         }
         return if (result.isFinite()) "जवाब: ${if (result % 1.0 == 0.0) result.toLong() else result}" else null
+    }
+
+
+    private fun codingOnlyReply(prompt: String): String? {
+        val q = prompt.lowercase(Locale.ROOT)
+        if (q in listOf("hi", "hello", "hey", "namaste", "नमस्ते")) {
+            return "नमस्ते! Shabnam Coding Specialist Mode में है। Programming, debugging, testing, Android और web के काम भेजो।"
+        }
+        if (Regex("ethical hacking|cybersecurity|साइबर सुरक्षा|हैकिंग").containsMatchIn(q)) {
+            return "मैं केवल authorized defensive security, secure coding और code review में मदद कर सकती हूँ। बिना अनुमति access, malware या credential theft में मदद नहीं करूँगी।"
+        }
+        val coding = Regex("code|coding|program|debug|error|bug|test|app|android|website|api|database|github|build|deploy|कोड|प्रोग्राम|ऐप|वेबसाइट|एरर|डिबग|गिटहब").containsMatchIn(q)
+        if (!coding) return "Shabnam अब Coding Specialist Mode में है। मैं programming, debugging, testing, Android, web, API और GitHub tasks पर focus करती हूँ। अपना coding task या code भेजो।"
+        if (Regex("hello world|first program|पहला प्रोग्राम").containsMatchIn(q)) {
+            return when {
+                "kotlin" in q -> "Kotlin:\nfun main() {\n    println(\"Hello, world!\")\n}"
+                "java" in q -> "Java:\npublic class Main { public static void main(String[] args) { System.out.println(\"Hello, world!\"); } }"
+                "javascript" in q || Regex("\\bjs\\b").containsMatchIn(q) -> "JavaScript:\nconsole.log(\"Hello, world!\");"
+                else -> "Python:\nprint(\"Hello, world!\")"
+            }
+        }
+        if (Regex("debug|fix|error|bug|गलती|एरर|ठीक करो").containsMatchIn(q)) {
+            return "Exact error/stack trace, related code aur expected vs actual output bhejo. Main root cause, patch aur regression test par kaam karungi; bina test kiye fix-pass claim nahi karungi."
+        }
+        if (Regex("test|testing|टेस्ट|जाँच").containsMatchIn(q)) {
+            return "Main unit, boundary, invalid-input, error-path aur regression tests banaungi. Existing code aur test framework bhejo."
+        }
+        if (Regex("review|audit|check|optimize|refactor|जाँचो|समीक्षा").containsMatchIn(q)) {
+            return "Main correctness, edge cases, readability, performance, security aur test coverage review karungi. File ya code bhejo."
+        }
+        return "Coding task samajh aaya. Exact requirement, language aur relevant files bhejo. Is local Android Core mein abhi full generative coding model nahi hai."
     }
 
     fun close() {
