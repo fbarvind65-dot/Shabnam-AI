@@ -12,3 +12,83 @@ My name is Shabnam.
 I am learning Hindi and English.
 The Sun is the star at the center of our solar system.
 Water has the chemical formula H2O.
+नमस्ते! आज मैं तुम्हारी किस तरह मदद कर सकती हूँ?
+तुम कोई सवाल पूछ सकते हो और मैं अपनी सीखी हुई जानकारी से जवाब देने की कोशिश करूँगी।
+अगर मुझे किसी बात का भरोसेमंद उत्तर नहीं पता होगा तो मैं साफ बता दूँगी।
+भारत एशिया महाद्वीप में स्थित एक देश है।
+भारत की मुद्रा भारतीय रुपया है।
+भारत का संविधान देश का सर्वोच्च कानून है।
+लोकतंत्र में नागरिक अपने प्रतिनिधि चुनते हैं।
+पृथ्वी पर जीवन के लिए पानी बहुत महत्वपूर्ण है।
+पानी सामान्य दबाव पर शून्य डिग्री सेल्सियस पर जमता है।
+पानी सामान्य दबाव पर सौ डिग्री सेल्सियस पर उबलता है।
+हवा में मुख्य रूप से नाइट्रोजन और ऑक्सीजन गैसें होती हैं।
+पौधों की जड़ें मिट्टी से पानी और खनिज लेती हैं।
+मानव शरीर में हृदय रक्त पंप करता है।
+मस्तिष्क शरीर की गतिविधियों और सोच को नियंत्रित करता है।
+सूर्य से मिलने वाली ऊर्जा का उपयोग सौर पैनल बिजली बनाने में करते हैं।
+चंद्रमा को पृथ्वी की एक परिक्रमा पूरी करने में लगभग एक महीना लगता है।
+सौरमंडल में आठ ग्रह हैं।
+मंगल ग्रह को लाल ग्रह भी कहा जाता है।
+बृहस्पति सौरमंडल का सबसे बड़ा ग्रह है।
+कंप्यूटर का CPU निर्देशों को प्रोसेस करता है।
+RAM कंप्यूटर की अस्थायी कार्यशील मेमोरी होती है।
+स्टोरेज में फाइलें लंबे समय तक रखी जा सकती हैं।
+इंटरनेट दुनिया भर के कंप्यूटर नेटवर्क को जोड़ता है।
+वेबसाइट देखने के लिए वेब ब्राउज़र का उपयोग किया जाता है।
+प्रोग्रामिंग में निर्देश लिखकर कंप्यूटर से काम कराया जाता है।
+जावास्क्रिप्ट वेब विकास में उपयोग होने वाली प्रोग्रामिंग भाषा है।
+कोटलिन Android ऐप बनाने में उपयोग की जाने वाली भाषा है।
+मशीन लर्निंग में कंप्यूटर उदाहरणों से पैटर्न सीखता है।
+भाषा मॉडल शब्दों और टोकनों के क्रम से भाषा के पैटर्न सीखते हैं।
+न्यूरल नेटवर्क गणितीय इकाइयों की परतों से बने मॉडल होते हैं।
+एक छोटा भाषा मॉडल बड़े मॉडल जितनी व्यापक समझ नहीं रखता।
+साफ और विविध प्रशिक्षण डेटा मॉडल की गुणवत्ता सुधारने में मदद करता है।
+मॉडल का परीक्षण ऐसे उदाहरणों पर करना चाहिए जिन्हें उसने प्रशिक्षण में नहीं देखा।
+पासवर्ड लंबा और अलग-अलग खातों के लिए अलग होना चाहिए।
+दो-चरणीय सत्यापन खाते की सुरक्षा बढ़ाने में मदद करता है।
+किसी अनजान लिंक पर क्लिक करने से पहले उसका पता जाँचें।
+महत्वपूर्ण फाइलों की बैकअप कॉपी रखना उपयोगी है।
+कचरे को अलग-अलग श्रेणियों में बाँटना पुनर्चक्रण में मदद करता है।
+पेड़ वातावरण को ऑक्सीजन और छाया देते हैं।
+व्यायाम और पर्याप्त नींद स्वस्थ दिनचर्या के हिस्से हैं।
+Hello! What would you like to learn today?
+I can help with basic science, computers, mathematics, and general knowledge.
+If I do not know an answer, I should say so instead of guessing.
+India is a country in South Asia.
+New Delhi is the capital of India.
+The Indian rupee is the currency of India.
+The Constitution is the supreme law of India.
+Democracy allows citizens to elect representatives.
+Water is essential for life on Earth.
+At normal pressure, water freezes at zero degrees Celsius.
+At normal pressure, water boils at one hundred degrees Celsius.
+Air is mostly made of nitrogen and oxygen.
+Plant roots absorb water and minerals from soil.
+The human heart pumps blood through the body.
+The brain helps control thinking and body activities.
+Solar panels convert sunlight into electrical energy.
+There are eight planets in our solar system.
+Mars is often called the Red Planet.
+Jupiter is the largest planet in our solar system.
+A computer processes data by following instructions.
+RAM is temporary working memory in a computer.
+Storage keeps files and information for later use.
+The internet connects computer networks around the world.
+A web browser is used to open websites.
+Programming means writing instructions for a computer.
+JavaScript is widely used for web development.
+Kotlin is commonly used for Android application development.
+Machine learning finds patterns in examples and data.
+Language models learn patterns in sequences of words or tokens.
+Neural networks contain layers of mathematical units.
+A small language model does not have the broad abilities of a large model.
+Clean and diverse training data can improve model quality.
+A model should be evaluated on examples it did not train on.
+Use long and unique passwords for important accounts.
+Two-factor authentication adds another layer of account security.
+Check an unfamiliar web address before opening a link.
+Keeping backups helps protect important files.
+Recycling separates materials so they can be used again.
+Trees provide shade and support ecosystems.
+Regular activity and enough sleep are parts of a healthy routine.
