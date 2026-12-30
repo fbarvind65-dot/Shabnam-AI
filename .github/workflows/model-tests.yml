@@ -19,6 +19,8 @@ jobs:
         run: node --test model/tiny-neural.test.js
       - name: Test two-character context model
         run: node --test model/context-neural.test.js
+      - name: Evaluate context model
+        run: node --test model/evaluate.test.js
       - name: Train starter model
         run: node model/train.js model/corpus.txt /tmp/shabnam-model.json
       - name: Train context model
