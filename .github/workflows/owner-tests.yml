@@ -1,0 +1,27 @@
+name: Test Shabnam Owner Security
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "api/owner.js"
+      - "api/owner.test.js"
+      - "lib/**"
+      - ".github/workflows/owner-tests.yml"
+  pull_request:
+    paths:
+      - "api/owner.js"
+      - "api/owner.test.js"
+      - "lib/**"
+      - ".github/workflows/owner-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Owner security tests
+        run: node --test api/owner.test.js
