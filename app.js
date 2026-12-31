@@ -8,6 +8,11 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
+  getDownloadURL,
+  ref as storageRef,
+  uploadBytes
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+import {
   addDoc,
   collection,
   deleteDoc,
@@ -20,6 +25,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseServices = window.shabnamFirebase || null;
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+let pendingMedia = null;
 if (firebaseServices) {
   console.info("Shabnam AI Firebase connected:", firebaseServices.app.options.projectId);
 } else {
@@ -654,7 +662,7 @@ function askNativeOffline(message) {
 
 async function sendMessage(text) {
   const clean = text.trim();
-  if (!clean) return;
+  if (!clean && !pendingMedia) return;
   if (!ownerVerified) {
     addMessage("Pehle Owner Account se login karo.", "assistant");
     return;
@@ -664,6 +672,10 @@ async function sendMessage(text) {
     addMessage("Shabnam Owner Mode active hai. Owner authentication verified.", "assistant");
     $("voiceStatus").textContent = "OWNER MODE · Private session active.";
     authState.textContent = "OWNER MODE · " + (signedInUser?.email || "OWNER");
+    return;
+  }
+  if (pendingMedia) {
+    await sendMediaMessage(clean);
     return;
   }
   addMessage(clean, "user");
@@ -721,6 +733,85 @@ async function sendMessage(text) {
   } finally {
     input.disabled = false;
     $("micButton").disabled = !recognition;
+    input.focus();
+  }
+}
+const photoInput = $("photoInput");
+const videoInput = $("videoInput");
+const photoButton = $("photoButton");
+const videoButton = $("videoButton");
+const mediaPreview = $("mediaPreview");
+const mediaPreviewName = $("mediaPreviewName");
+function clearPendingMedia() {
+  pendingMedia = null;
+  photoInput.value = "";
+  videoInput.value = "";
+  mediaPreview.hidden = true;
+  mediaPreviewName.textContent = "";
+}
+function selectMedia(file, kind) {
+  if (!file) return;
+  const limit = kind === "image" ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES;
+  if (file.size > limit) {
+    $("voiceStatus").textContent = kind === "image" ? "Photo 15 MB se chhoti honi chahiye." : "Video 50 MB se chhoti honi chahiye.";
+    return;
+  }
+  const allowed = kind === "image"
+    ? ["image/jpeg", "image/png", "image/webp", "image/gif"]
+    : ["video/mp4", "video/webm", "video/quicktime"];
+  if (!allowed.includes(file.type)) {
+    $("voiceStatus").textContent = "Yeh file format supported nahi hai.";
+    return;
+  }
+  pendingMedia = { file, kind };
+  mediaPreviewName.textContent = (kind === "image" ? "Photo: " : "Video: ") + file.name + " · " + (file.size / (1024 * 1024)).toFixed(1) + " MB";
+  mediaPreview.hidden = false;
+  $("voiceStatus").textContent = "Attachment ready. Send dabakar upload karo.";
+}
+photoButton.addEventListener("click", () => photoInput.click());
+videoButton.addEventListener("click", () => videoInput.click());
+photoInput.addEventListener("change", () => selectMedia(photoInput.files?.[0], "image"));
+videoInput.addEventListener("change", () => selectMedia(videoInput.files?.[0], "video"));
+$("removeMediaButton").addEventListener("click", clearPendingMedia);
+async function sendMediaMessage(caption) {
+  if (!ownerVerified || !firebaseServices?.storage || !firebaseServices?.auth?.currentUser) {
+    $("voiceStatus").textContent = "Media upload ke liye Owner login aur Firebase Storage setup zaroori hai.";
+    return;
+  }
+  const attachment = pendingMedia;
+  if (!attachment) return;
+  const user = firebaseServices.auth.currentUser;
+  const sendButton = document.querySelector("#chatForm .send-button");
+  const status = $("voiceStatus");
+  sendButton.disabled = true;
+  photoButton.disabled = true;
+  videoButton.disabled = true;
+  input.disabled = true;
+  status.textContent = "Media secure storage par upload ho rahi hai…";
+  try {
+    const safeName = attachment.file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-90) || "attachment";
+    const objectPath = "owners/" + user.uid + "/" + Date.now() + "-" + safeName;
+    const objectRef = storageRef(firebaseServices.storage, objectPath);
+    await uploadBytes(objectRef, attachment.file, {
+      contentType: attachment.file.type,
+      customMetadata: { ownerUid: user.uid, mediaKind: attachment.kind }
+    });
+    const url = await getDownloadURL(objectRef);
+    const label = attachment.kind === "image" ? "Photo" : "Video";
+    const messageText = (caption ? caption + "\n" : "") + label + " attached: " + url;
+    addMessage(messageText, "user");
+    clearPendingMedia();
+    input.value = "";
+    status.textContent = label + " upload ho gayi. Link chat history mein save hai.";
+    addMessage(label + " receive ho gayi. Abhi Shabnam media ko store aur link ke roop mein share kar sakti hai; image/video ko dekhkar samajhne ki capability abhi Model Engine mein nahi hai.", "assistant");
+  } catch (error) {
+    console.error("Shabnam media upload failed:", error);
+    status.textContent = "Upload fail hui. Firebase Storage Rules aur bucket setup check karo.";
+  } finally {
+    sendButton.disabled = false;
+    photoButton.disabled = false;
+    videoButton.disabled = false;
+    input.disabled = false;
     input.focus();
   }
 }
