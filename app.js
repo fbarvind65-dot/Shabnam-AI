@@ -607,6 +607,20 @@ function addMessage(text, role, save = true) {
   const bubble = document.createElement("div");
   bubble.className = "bubble";
   bubble.textContent = text;
+  const mediaMatch = text.match(/(Photo|Video) attached: (https:\\/\\/firebasestorage\\.googleapis\\.com\\/[^\\s]+)/i);
+  if (mediaMatch) {
+    const media = document.createElement(mediaMatch[1].toLowerCase() === "video" ? "video" : "img");
+    media.className = "chat-media";
+    media.src = mediaMatch[2];
+    if (media.tagName === "VIDEO") {
+      media.controls = true;
+      media.preload = "metadata";
+    } else {
+      media.alt = "Owner shared photo";
+      media.loading = "lazy";
+    }
+    bubble.append(document.createElement("br"), media);
+  }
   const time = document.createElement("time");
   time.textContent = new Date().toLocaleTimeString("hi-IN", {hour:"2-digit",minute:"2-digit"});
   wrap.append(sender, bubble, time);
@@ -780,6 +794,7 @@ async function sendMediaMessage(caption) {
   }
   const attachment = pendingMedia;
   if (!attachment) return;
+  const safeCaption = caption.slice(0, 700);
   const user = firebaseServices.auth.currentUser;
   const sendButton = document.querySelector("#chatForm .send-button");
   const status = $("voiceStatus");
