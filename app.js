@@ -879,3 +879,14 @@ $("micButton").addEventListener("click", () => {
   if (!recognition) return;
   try { recognition.start(); } catch { $("voiceStatus").textContent = "Mic pehle se active hai."; }
 });
+
+
+const pluginSearch = $("pluginSearch");
+if (pluginSearch) {
+  pluginSearch.addEventListener("input", () => {
+    const term = pluginSearch.value.trim().toLowerCase();
+    document.querySelectorAll("#pluginGrid .plugin-card").forEach((card) => {
+      card.hidden = !card.dataset.plugin.toLowerCase().includes(term);
+    });
+  });
+}
