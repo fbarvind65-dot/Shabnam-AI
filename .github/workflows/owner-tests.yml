@@ -25,3 +25,33 @@ jobs:
           node-version: "22"
       - name: Run Owner security and API integration tests
         run: node --test api/*.test.js
+      - name: Smoke-test live Vercel Owner and Chat APIs
+        env:
+          SHABNAM_PRODUCTION_URL: https://shabnam-ai-gamma.vercel.app
+        run: |
+          set -euo pipefail
+          OWNER_STATUS="$(curl --silent --show-error --fail-with-body "$SHABNAM_PRODUCTION_URL/api/owner")"
+          printf '%s' "$OWNER_STATUS" | node -e '
+            let raw = "";
+            process.stdin.on("data", chunk => raw += chunk);
+            process.stdin.on("end", () => {
+              const data = JSON.parse(raw);
+              if (data.configured !== true) throw new Error("Owner backend is not configured");
+              if (data.setupRequired !== false) throw new Error("First Owner setup is not complete");
+              if (data.isOwner !== false) throw new Error("Unauthenticated status must not be Owner");
+              console.log("PASS: production Owner API reads configured Firebase Admin/Firestore state; unauthenticated caller is not Owner.");
+            });
+          '
+          CHAT_GET="$(curl --silent --show-error --fail-with-body "$SHABNAM_PRODUCTION_URL/api/chat")"
+          printf '%s' "$CHAT_GET" | node -e '
+            let raw = "";
+            process.stdin.on("data", chunk => raw += chunk);
+            process.stdin.on("end", () => {
+              const data = JSON.parse(raw);
+              if (data.ok !== true || data.externalAi !== false) throw new Error("Unexpected production Chat API health response");
+              console.log("PASS: production Chat API health endpoint responds.");
+            });
+          '
+          CHAT_STATUS="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -X POST -H 'Content-Type: application/json' --data '{"messages":[{"role":"user","content":"unauthorized smoke test"}]}' "$SHABNAM_PRODUCTION_URL/api/chat")"
+          test "$CHAT_STATUS" = "401"
+          echo "PASS: production Chat API rejects unauthenticated POST requests with HTTP 401."
