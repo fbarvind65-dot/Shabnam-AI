@@ -108,6 +108,17 @@ test("Owner API locks first registration and chat API rejects non-owners", async
     assert.equal(ownerRecord, null);
   });
 
+  await t.test("valid setup key without Firebase login cannot claim Owner", async () => {
+    const res = response();
+    await ownerHandler({
+      method: "POST",
+      headers: { "x-owner-setup-key": process.env.SHABNAM_OWNER_SETUP_KEY },
+      body: { action: "claim-owner" }
+    }, res);
+    assert.equal(res.statusCode, 401);
+    assert.equal(ownerRecord, null);
+  });
+
   await t.test("first valid account becomes the only active Owner", async () => {
     const res = response();
     await ownerHandler({
@@ -154,6 +165,18 @@ test("Owner API locks first registration and chat API rejects non-owners", async
       await chatHandler({
         method: "POST",
         headers,
+        body: { messages: [{ role: "user", content: "Namaste" }] }
+      }, res);
+      assert.equal(res.statusCode, 401);
+    }
+  });
+
+  await t.test("chat API rejects malformed and invalid bearer tokens", async () => {
+    for (const authorization of ["Bearer", "Basic owner-token", "Bearer invalid-token"]) {
+      const res = response();
+      await chatHandler({
+        method: "POST",
+        headers: { authorization },
         body: { messages: [{ role: "user", content: "Namaste" }] }
       }, res);
       assert.equal(res.statusCode, 401);
