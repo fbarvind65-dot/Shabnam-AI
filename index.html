@@ -116,10 +116,18 @@
         </div>
         <div class="voice-status" id="voiceStatus" aria-live="polite">Voice input ke liye mic dabao.</div>
         <form class="composer" id="chatForm">
+          <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+          <input id="videoInput" type="file" accept="video/mp4,video/webm,video/quicktime" hidden />
+          <button class="attach-button" id="photoButton" type="button" aria-label="Attach photo" title="Photo attach karo">▧</button>
+          <button class="attach-button" id="videoButton" type="button" aria-label="Attach video" title="Video attach karo">▶</button>
           <button class="mic-button" id="micButton" hidden type="button" aria-label="Speak to Shabnam" title="Speak">🎙</button>
           <input id="messageInput" type="text" autocomplete="off" placeholder="Shabnam ko message likho…" maxlength="1200" />
           <button class="send-button" type="submit" aria-label="Send message">➤</button>
         </form>
+        <div id="mediaPreview" class="media-preview" hidden>
+          <span id="mediaPreviewName"></span>
+          <button id="removeMediaButton" type="button" aria-label="Remove attachment">×</button>
+        </div>
         <p class="privacy-note">Private Owner-only AI · Owner login required</p>
       </section>
     </main>
