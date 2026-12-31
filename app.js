@@ -607,7 +607,7 @@ function addMessage(text, role, save = true) {
   const bubble = document.createElement("div");
   bubble.className = "bubble";
   bubble.textContent = text;
-  const mediaMatch = text.match(/(Photo|Video) attached: (https:\\/\\/firebasestorage\\.googleapis\\.com\\/[^\\s]+)/i);
+  const mediaMatch = text.match(/(Photo|Video) attached: (https:[/]{2}firebasestorage[.]googleapis[.]com[/][^\\s]+)/i);
   if (mediaMatch) {
     const media = document.createElement(mediaMatch[1].toLowerCase() === "video" ? "video" : "img");
     media.className = "chat-media";
