@@ -1,6 +1,6 @@
 const crypto = require("crypto");
-const { verifyOwnerRequest } = require("../../lib/firebase-admin");
-const { config, signState } = require("../../lib/github-oauth");
+const { verifyOwnerRequest } = require("../../../lib/firebase-admin");
+const { config, signState } = require("../../../lib/github-oauth");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
