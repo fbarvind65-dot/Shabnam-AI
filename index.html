@@ -70,7 +70,7 @@
             <input id="pluginSearch" type="search" placeholder="YouTube, GitHub, Vercel, Instagram..." autocomplete="off" />
             <div class="plugin-grid" id="pluginGrid">
               <article class="plugin-card" data-plugin="YouTube"><span class="plugin-symbol">▶</span><div><strong>YouTube</strong><small>Google account · API permission required</small></div><span class="plugin-state">Setup pending</span></article>
-              <article class="plugin-card" data-plugin="GitHub"><span class="plugin-symbol">⌘</span><div><strong>GitHub</strong><small>Repositories · OAuth permission required</small></div><span class="plugin-state">Setup pending</span></article>
+              <article class="plugin-card" data-plugin="GitHub"><span class="plugin-symbol">⌘</span><div><strong>GitHub</strong><small id="githubPluginDetail">Account · Secure OAuth</small></div><button id="githubConnectButton" class="plugin-connect-button" type="button">Connect</button><span class="plugin-state" id="githubPluginState">Not connected</span></article>
               <article class="plugin-card" data-plugin="Vercel"><span class="plugin-symbol">▲</span><div><strong>Vercel</strong><small>Projects · OAuth permission required</small></div><span class="plugin-state">Setup pending</span></article>
               <article class="plugin-card" data-plugin="Facebook"><span class="plugin-symbol">f</span><div><strong>Facebook</strong><small>Meta permissions required</small></div><span class="plugin-state">Setup pending</span></article>
               <article class="plugin-card" data-plugin="Instagram"><span class="plugin-symbol">◎</span><div><strong>Instagram</strong><small>Meta permissions required</small></div><span class="plugin-state">Setup pending</span></article>
