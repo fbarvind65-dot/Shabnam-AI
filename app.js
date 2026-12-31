@@ -890,3 +890,64 @@ if (pluginSearch) {
     });
   });
 }
+
+const githubConnectButton = $("githubConnectButton");
+const githubPluginState = $("githubPluginState");
+const githubPluginDetail = $("githubPluginDetail");
+async function refreshGitHubPluginStatus() {
+  if (!githubConnectButton || !firebaseServices?.auth?.currentUser) return;
+  try {
+    const response = await fetch("/api/plugins/github/status", {
+      headers: { "Authorization": "Bearer " + await firebaseServices.auth.currentUser.getIdToken() },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Status unavailable");
+    if (data.connected) {
+      githubPluginState.textContent = "Connected";
+      githubPluginDetail.textContent = "@" + data.login + " · Owner-only";
+      githubConnectButton.textContent = "Reconnect";
+    } else {
+      githubPluginState.textContent = "Not connected";
+      githubPluginDetail.textContent = "Account · Secure OAuth";
+      githubConnectButton.textContent = "Connect";
+    }
+  } catch {
+    githubPluginState.textContent = "Login required";
+  }
+}
+if (githubConnectButton) {
+  githubConnectButton.addEventListener("click", async () => {
+    const user = firebaseServices?.auth?.currentUser;
+    if (!ownerVerified || !user) {
+      githubPluginState.textContent = "Owner login required";
+      return;
+    }
+    githubConnectButton.disabled = true;
+    githubPluginState.textContent = "Opening GitHub…";
+    try {
+      const response = await fetch("/api/plugins/github/start", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + await user.getIdToken() },
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url) {
+        githubPluginState.textContent = data.message || "OAuth setup pending";
+        if (Array.isArray(data.missing)) githubPluginDetail.textContent = "Vercel config: " + data.missing.join(", ");
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      githubPluginState.textContent = "Connection could not start";
+    } finally {
+      githubConnectButton.disabled = false;
+    }
+  });
+}
+if (new URLSearchParams(location.search).get("plugin")?.startsWith("github-")) {
+  const result = new URLSearchParams(location.search).get("plugin");
+  if (githubPluginState) githubPluginState.textContent = result === "github-connected" ? "Connected" : result === "github-setup-required" ? "Setup pending" : "Connection failed";
+  history.replaceState({}, "", location.pathname + location.hash);
+}
+firebaseServices?.auth?.onAuthStateChanged?.(() => refreshGitHubPluginStatus());
