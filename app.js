@@ -782,8 +782,6 @@ function selectMedia(file, kind) {
   mediaPreview.hidden = false;
   $("voiceStatus").textContent = "Attachment ready. Send dabakar upload karo.";
 }
-photoButton.addEventListener("click", () => photoInput.click());
-videoButton.addEventListener("click", () => videoInput.click());
 photoInput.addEventListener("change", () => selectMedia(photoInput.files?.[0], "image"));
 videoInput.addEventListener("change", () => selectMedia(videoInput.files?.[0], "video"));
 $("removeMediaButton").addEventListener("click", clearPendingMedia);
