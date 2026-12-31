@@ -116,10 +116,12 @@
         </div>
         <div class="voice-status" id="voiceStatus" aria-live="polite">Voice input ke liye mic dabao.</div>
         <form class="composer" id="chatForm">
-          <input id="photoInput" class="file-picker-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-          <input id="videoInput" class="file-picker-input" type="file" accept="video/mp4,video/webm,video/quicktime" />
-          <label class="attach-button" id="photoButton" for="photoInput" role="button" tabindex="0" aria-label="Attach photo" title="Photo attach karo">▧</label>
-          <label class="attach-button" id="videoButton" for="videoInput" role="button" tabindex="0" aria-label="Attach video" title="Video attach karo">▶</label>
+          <label class="attach-button file-picker-label" id="photoButton" aria-label="Attach photo" title="Photo attach karo">▧
+            <input id="photoInput" class="file-picker-input" type="file" accept="image/*" />
+          </label>
+          <label class="attach-button file-picker-label" id="videoButton" aria-label="Attach video" title="Video attach karo">▶
+            <input id="videoInput" class="file-picker-input" type="file" accept="video/*" />
+          </label>
           <button class="mic-button" id="micButton" hidden type="button" aria-label="Speak to Shabnam" title="Speak">🎙</button>
           <input id="messageInput" type="text" autocomplete="off" placeholder="Shabnam ko message likho…" maxlength="1200" />
           <button class="send-button" type="submit" aria-label="Send message">➤</button>
