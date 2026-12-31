@@ -23,6 +23,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node for frontend syntax validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Shabnam frontend JavaScript
+        run: node --input-type=module --check < app.js
+      - name: Verify media upload security rules
+        run: |
+          grep -q 'request.auth.token.owner == true' storage.rules
+          grep -q 'allow update, delete: if false' storage.rules
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
