@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
   let owner;
   try { owner = await verifyOwnerRequest(req); }
-  catch { return res.status(403).json({ error: "Owner authentication required." }); }
+  catch { return res.status(403).json({ error: "Owner authentication required.", message: "Owner authentication required. Shabnam mein Owner account se dobara login karo." }); }
   const setup = config();
   if (!setup.ok) return res.status(503).json({ connected: false, setupRequired: true, message: "GitHub OAuth secrets abhi Vercel par configure nahi hain.", missing: setup.missing });
   const nonce = crypto.randomBytes(24).toString("base64url");
