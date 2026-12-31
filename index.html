@@ -63,6 +63,22 @@
           <div id="memoriesList" class="memories-list">Login karke memories manage karo.</div>
         </section>
 
+          <section class="plugin-hub" id="pluginHub" aria-label="Universal App Connections">
+            <div class="plugin-hub-heading"><h3>Universal App Connect</h3><span>Plugin Hub</span></div>
+            <p>Apne supported apps ko Shabnam se connect aur manage karo.</p>
+            <label for="pluginSearch">App search karo</label>
+            <input id="pluginSearch" type="search" placeholder="YouTube, GitHub, Vercel, Instagram..." autocomplete="off" />
+            <div class="plugin-grid" id="pluginGrid">
+              <article class="plugin-card" data-plugin="YouTube"><span class="plugin-symbol">▶</span><div><strong>YouTube</strong><small>Google account · API permission required</small></div><span class="plugin-state">Setup pending</span></article>
+              <article class="plugin-card" data-plugin="GitHub"><span class="plugin-symbol">⌘</span><div><strong>GitHub</strong><small>Repositories · OAuth permission required</small></div><span class="plugin-state">Setup pending</span></article>
+              <article class="plugin-card" data-plugin="Vercel"><span class="plugin-symbol">▲</span><div><strong>Vercel</strong><small>Projects · OAuth permission required</small></div><span class="plugin-state">Setup pending</span></article>
+              <article class="plugin-card" data-plugin="Facebook"><span class="plugin-symbol">f</span><div><strong>Facebook</strong><small>Meta permissions required</small></div><span class="plugin-state">Setup pending</span></article>
+              <article class="plugin-card" data-plugin="Instagram"><span class="plugin-symbol">◎</span><div><strong>Instagram</strong><small>Meta permissions required</small></div><span class="plugin-state">Setup pending</span></article>
+              <article class="plugin-card" data-plugin="Custom API / MCP"><span class="plugin-symbol">＋</span><div><strong>Custom API / MCP</strong><small>Supported connector configuration</small></div><span class="plugin-state">Coming next</span></article>
+            </div>
+            <p class="plugin-note">Abhi yeh Plugin Hub ka interface hai. Connect buttons tab enable honge jab har service ka secure OAuth/API backend configure hoga. Password ya secret yahan mat daalna.</p>
+          </section>
+
           <section class="voice-settings">
             <h3>Voice Assistant Settings</h3>
             <label for="wakePhrase">Wake phrase</label>
