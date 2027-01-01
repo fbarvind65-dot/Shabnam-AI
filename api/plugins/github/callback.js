@@ -38,7 +38,12 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({ client_id: process.env.GITHUB_CLIENT_ID, client_secret: process.env.GITHUB_CLIENT_SECRET, code: req.query.code, redirect_uri: process.env.GITHUB_REDIRECT_URI })
     });
     const tokenData = await tokenResponse.json().catch(() => ({}));
-    if (!tokenResponse.ok || !tokenData.access_token) return finish(res, "failed", "token-exchange");
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      const oauthError = typeof tokenData.error === "string" ? tokenData.error : "unknown";
+      const safeReason = ["incorrect_client_credentials", "bad_verification_code", "redirect_uri_mismatch", "application_suspended"].includes(oauthError) ? "token-" + oauthError : "token-exchange";
+      console.error("GitHub token exchange rejected:", oauthError);
+      return finish(res, "failed", safeReason);
+    }
 
     const profileResponse = await fetch("https://api.github.com/user", {
       headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + tokenData.access_token, "X-GitHub-Api-Version": "2022-11-28" }
