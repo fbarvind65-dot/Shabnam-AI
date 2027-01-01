@@ -201,6 +201,27 @@ function knowledgeReply(text) {
   return null;
 }
 
+function cybersecurityReply(text) {
+  const q = normalize(text);
+  if (/(python.*security|security.*python|साइबर.*कोड|हैकिंग.*कोड|coding.*hacking|हैकिंग की कोडिंग)/i.test(q)) return "मैं Python और JavaScript में सुरक्षा-जाँच के सुरक्षित प्रोग्राम समझाने और लिखने में मदद कर सकती हूँ—जैसे password-strength checker, log analyzer और अपने प्रोजेक्ट का input validator। पहले काम और उसका अधिकृत दायरा बताओ।";
+  if (/(hacking|hacker|हैकिंग|हैकर|ethical hacking|साइबर सुरक्षा|cybersecurity)/i.test(q)) {
+    if (/(illegal|bina permission|अनुमति के बिना|dusre ke server|किसी दूसरे के सिस्टम|घुसपैठ)/i.test(q)) {
+      return "मैं अनधिकृत सिस्टम में घुसपैठ या नुकसान पहुँचाने के निर्देश नहीं दूँगी। लेकिन उसी तकनीक का सुरक्षित सिद्धांत, जोखिम और अपने लैब या अनुमति वाले सिस्टम की सुरक्षा जाँच समझा सकती हूँ।";
+    }
+    return "Hacking का अर्थ कंप्यूटर सिस्टम की कमजोरियों को समझना और उनका परीक्षण करना है। Ethical Hacking में पहले स्पष्ट अनुमति और तय दायरा जरूरी होता है। मैं नेटवर्किंग, Linux, Python, वेब सुरक्षा, कमजोरियों की पहचान और उन्हें ठीक करने की Coding सिखा सकती हूँ।";
+  }
+  if (/(phishing|फिशिंग)/i.test(q)) return "Phishing एक धोखाधड़ी की तकनीक है जिसमें नकली संदेश या वेबसाइट से पासवर्ड जैसी जानकारी लेने की कोशिश होती है। बचाव के लिए URL जाँचो, MFA चालू रखो और संदिग्ध लिंक न खोलो।";
+  if (/(malware|वायरस हमला|मैलवेयर|ransomware)/i.test(q)) return "Malware ऐसा सॉफ्टवेयर है जो डिवाइस या डेटा को नुकसान पहुँचा सकता है या अनधिकृत काम कर सकता है। बचाव में अपडेट, भरोसेमंद ऐप स्रोत, बैकअप और सुरक्षा जाँच शामिल हैं।";
+  if (/(firewall|फ़ायरवॉल)/i.test(q)) return "Firewall नेटवर्क ट्रैफिक पर नियम लागू करके अनचाहे कनेक्शन रोकने या सीमित करने में मदद करता है। इसे केवल जरूरी सेवाओं की अनुमति देने के लिए कॉन्फ़िगर किया जाता है।";
+  if (/(encryption|एन्क्रिप्शन|कूटलेखन)/i.test(q)) return "Encryption डेटा को ऐसी रूपरेखा में बदलता है जिसे सही key के बिना पढ़ना कठिन हो। HTTPS और end-to-end encrypted messaging इसके आम उपयोग हैं।";
+  if (/(sql injection|एसक्यूएल इंजेक्शन)/i.test(q)) return "SQL Injection तब हो सकता है जब ऐप यूज़र इनपुट को असुरक्षित तरीके से SQL query में जोड़ता है। बचाव के लिए parameterized queries या prepared statements इस्तेमाल करें और डेटाबेस खाते को न्यूनतम अधिकार दें।";
+  if (/(xss|cross site scripting)/i.test(q)) return "Cross-Site Scripting (XSS) वेब ऐप की कमजोरी है जिसमें अविश्वसनीय इनपुट पेज पर सक्रिय सामग्री बन सकता है। बचाव के लिए output encoding, सुरक्षित templating और Content Security Policy अपनाएँ।";
+  if (/(port kya hai|port scanning|port scanner|पोर्ट स्कैन)/i.test(q)) return "Network port किसी डिवाइस पर किसी सेवा का तार्किक दरवाज़ा होता है। Port inventory केवल अपने डिवाइस या स्पष्ट अनुमति वाले लैब पर करें; अनजान सार्वजनिक सिस्टम को स्कैन न करें।";
+  if (/(vulnerability|कमजोरी|कमज़ोरी|सुरक्षा खामी)/i.test(q)) return "Vulnerability सॉफ्टवेयर या कॉन्फ़िगरेशन की ऐसी कमजोरी है जिसका गलत फायदा उठाया जा सकता है। सुरक्षित प्रक्रिया है: अनुमति और दायरा तय करना, अपडेट/कॉन्फ़िगरेशन जाँचना, जोखिम दर्ज करना और सुधार के बाद दोबारा जाँचना।";
+  if (/(password checker|पासवर्ड चेकर|मजबूत पासवर्ड)/i.test(q)) return "Password checker पासवर्ड की लंबाई और आम कमजोर पैटर्न जाँच सकता है। पासवर्ड को किसी सर्वर पर भेजे बिना डिवाइस पर जाँचें; असली पासवर्ड चैट में कभी साझा न करें।";
+  return null;
+}
+
 function answer(text, memories = [], conversation = []) {
   const q = normalize(text);
   if (!q) return "अपना सवाल लिखो, मैं समझने की कोशिश करूँगी।";
@@ -211,7 +232,7 @@ function answer(text, memories = [], conversation = []) {
     return parts.map((part) => answer(part, memories, conversation)).join("\n\n");
   }
 
-  const math = arithmeticReply(text);
+  const cyber = cybersecurityReply(text);\n  if (cyber) return cyber;\n\n  const math = arithmeticReply(text);
   if (math) return math;
 
   if (/^(hi|hello|hey|namaste|namaskar|hii|helo|salam|नमस्ते|नमस्कार)$/.test(q)) {
