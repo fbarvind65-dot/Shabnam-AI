@@ -120,3 +120,16 @@ test("does not guess when language matching is ambiguous or unrelated", () => {
 test("normalizes punctuation, spacing and Unicode consistently", () => {
   assert.equal(require("./brain").normalize("  HELLO!!!   Shabnam  "), "hello shabnam");
 });
+
+ 
+test("understands more Roman-Hindi spelling variants", () => {
+  assert.match(knowledgeReply("Bhaarat ki rajdhani bataiye"), /नई दिल्ली/);
+  assert.match(knowledgeReply("Sooraj kya hota hai"), /सौरमंडल का तारा/);
+  assert.match(knowledgeReply("Paani ka formula kya hai"), /H₂O/);
+  assert.match(knowledgeReply("Chaand kya hai"), /प्राकृतिक उपग्रह/);
+  assert.match(knowledgeReply("Dimaag ka kaam kya hai"), /सूचना-प्रसंस्करण केंद्र/);
+});
+
+test("does not let filler words distort topic matching", () => {
+  assert.match(knowledgeReply("please mujhe pani ka rasayanik sutra batao"), /H₂O/);
+});
