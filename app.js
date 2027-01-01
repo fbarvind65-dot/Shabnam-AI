@@ -946,8 +946,23 @@ if (githubConnectButton) {
   });
 }
 if (new URLSearchParams(location.search).get("plugin")?.startsWith("github-")) {
-  const result = new URLSearchParams(location.search).get("plugin");
+  const params = new URLSearchParams(location.search);
+  const result = params.get("plugin");
+  const reason = params.get("reason");
   if (githubPluginState) githubPluginState.textContent = result === "github-connected" ? "Connected" : result === "github-setup-required" ? "Setup pending" : "Connection failed";
+  if (githubPluginDetail && reason) {
+    const messages = {
+      config: "Vercel OAuth configuration needs checking.",
+      "github-denied": "GitHub authorization was cancelled or denied.",
+      "state-or-cookie": "OAuth state/cookie did not match; retry from the Connect button.",
+      "owner-mismatch": "Owner account does not match the active Shabnam owner record.",
+      "token-exchange": "GitHub rejected the OAuth code; check Client ID, Client Secret and callback URL.",
+      "github-profile": "GitHub account profile could not be verified.",
+      "firebase-admin-config": "Firebase Admin service configuration failed.",
+      "callback-server": "Callback could not save the connection; check Vercel function logs."
+    };
+    githubPluginDetail.textContent = messages[reason] || "GitHub connection failed. Check Vercel function logs.";
+  }
   history.replaceState({}, "", location.pathname + location.hash);
 }
 firebaseServices?.auth?.onAuthStateChanged?.(() => refreshGitHubPluginStatus());
