@@ -956,7 +956,11 @@ if (new URLSearchParams(location.search).get("plugin")?.startsWith("github-")) {
       "github-denied": "GitHub authorization was cancelled or denied.",
       "state-or-cookie": "OAuth state/cookie did not match; retry from the Connect button.",
       "owner-mismatch": "Owner account does not match the active Shabnam owner record.",
-      "token-exchange": "GitHub rejected the OAuth code; check Client ID, Client Secret and callback URL.",
+      "token-exchange": "GitHub rejected the OAuth code. Check the OAuth app settings and try again.",
+      "token-incorrect_client_credentials": "Client ID or Client Secret in Vercel does not match this GitHub OAuth App.",
+      "token-bad_verification_code": "The one-time OAuth code expired or was already used. Start a fresh connection.",
+      "token-redirect_uri_mismatch": "The callback URL in GitHub and Vercel do not match.",
+      "token-application_suspended": "GitHub has suspended this OAuth application.",
       "github-profile": "GitHub account profile could not be verified.",
       "firebase-admin-config": "Firebase Admin service configuration failed.",
       "callback-server": "Callback could not save the connection; check Vercel function logs."
