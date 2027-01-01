@@ -52,6 +52,8 @@ class OfflineBrain(context: Context) {
     private fun answer(raw: String): String {
         val q = normalize(raw)
         if (q.isBlank()) return "अपना सवाल लिखो, मैं समझने की कोशिश करूँगी।"
+        codingOnlyReply(raw)?.let { return it }
+
 
         arithmetic(q)?.let { return it }
 
@@ -85,7 +87,9 @@ class OfflineBrain(context: Context) {
                 listOf("bharat ki rajdhani", "india capital", "capital of india", "भारत की राजधानी")),
             Fact("सूरज हमारे सौरमंडल का तारा है। यह हाइड्रोजन और हीलियम से बना है। इसके भीतर नाभिकीय संलयन से ऊर्जा निकलती है, जो पृथ्वी पर प्रकाश और गर्मी देती है。",
                 listOf("suraj kya hai", "suraj kya hota hai", "suraj ke bare mein", "suraj ke baare mein", "sun kya hai", "what is the sun", "सूरज", "सूर्य", "सूरज क्या है", "सूरज क्या होता है", "सूर्य क्या है", "सूरज के बारे में", "सूर्य के बारे में")),
-            Fact("पानी का रासायनिक सूत्र H₂O है। इसके एक अणु में दो हाइड्रोजन परमाणु और एक ऑक्सीजन परमाणु होता है。",\n                listOf("pani ka rasayanik sutra", "pani ka formula", "water formula", "chemical formula of water", "पानी का रासायनिक सूत्र", "पानी का सूत्र", "जल का रासायनिक सूत्र")),\n            Fact("चंद्रमा पृथ्वी का प्राकृतिक उपग्रह है। यह सूरज की रोशनी को परावर्तित करता है, इसलिए हमें चमकता दिखाई देता है。",
+            Fact("पानी का रासायनिक सूत्र H₂O है। इसके एक अणु में दो हाइड्रोजन परमाणु और एक ऑक्सीजन परमाणु होता है。",
+                listOf("pani ka rasayanik sutra", "pani ka formula", "water formula", "chemical formula of water", "पानी का रासायनिक सूत्र", "पानी का सूत्र", "जल का रासायनिक सूत्र")),
+            Fact("चंद्रमा पृथ्वी का प्राकृतिक उपग्रह है। यह सूरज की रोशनी को परावर्तित करता है, इसलिए हमें चमकता दिखाई देता है。",
                 listOf("chand kya hai", "moon kya hai", "what is the moon", "चाँद क्या है", "चंद्रमा क्या है")),
             Fact("सूरज की गर्मी से पानी भाप बनकर ऊपर उठता है। ठंडा होकर भाप बादल बनाती है और बूंदें भारी होने पर बारिश होती है। इसे जल चक्र कहते हैं。",
                 listOf("water cycle", "barish kaise hoti", "how rain forms", "पानी का चक्र", "वर्षा कैसे होती")),
@@ -150,6 +154,37 @@ class OfflineBrain(context: Context) {
             else -> return null
         }
         return if (result.isFinite()) "जवाब: ${if (result % 1.0 == 0.0) result.toLong() else result}" else null
+    }
+
+
+    private fun codingOnlyReply(prompt: String): String? {
+        val q = prompt.lowercase(Locale.ROOT)
+        if (q in listOf("hi", "hello", "hey", "namaste", "नमस्ते")) {
+            return "नमस्ते! Shabnam Coding Specialist Mode में है। Programming, debugging, testing, Android और web के काम भेजो।"
+        }
+        if (Regex("ethical hacking|cybersecurity|साइबर सुरक्षा|हैकिंग").containsMatchIn(q)) {
+            return "मैं केवल authorized defensive security, secure coding और code review में मदद कर सकती हूँ। बिना अनुमति access, malware या credential theft में मदद नहीं करूँगी।"
+        }
+        val coding = Regex("code|coding|program|debug|error|bug|test|\\bapp\\b|application|android|website|\\bapi\\b|database|github|build|deploy|कोड|प्रोग्राम|ऐप|वेबसाइट|एरर|डिबग|गिटहब").containsMatchIn(q)
+        if (!coding) return "Shabnam अब Coding Specialist Mode में है। मैं programming, debugging, testing, Android, web, API और GitHub tasks पर focus करती हूँ। अपना coding task या code भेजो।"
+        if (Regex("hello world|first program|पहला प्रोग्राम").containsMatchIn(q)) {
+            return when {
+                "kotlin" in q -> "Kotlin:\nfun main() {\n    println(\"Hello, world!\")\n}"
+                "java" in q -> "Java:\npublic class Main { public static void main(String[] args) { System.out.println(\"Hello, world!\"); } }"
+                "javascript" in q || Regex("\\bjs\\b").containsMatchIn(q) -> "JavaScript:\nconsole.log(\"Hello, world!\");"
+                else -> "Python:\nprint(\"Hello, world!\")"
+            }
+        }
+        if (Regex("debug|fix|error|bug|गलती|एरर|ठीक करो").containsMatchIn(q)) {
+            return "Exact error/stack trace, related code aur expected vs actual output bhejo. Main root cause, patch aur regression test par kaam karungi; bina test kiye fix-pass claim nahi karungi."
+        }
+        if (Regex("test|testing|टेस्ट|जाँच").containsMatchIn(q)) {
+            return "Main unit, boundary, invalid-input, error-path aur regression tests banaungi. Existing code aur test framework bhejo."
+        }
+        if (Regex("review|audit|check|optimize|refactor|जाँचो|समीक्षा").containsMatchIn(q)) {
+            return "Main correctness, edge cases, readability, performance, security aur test coverage review karungi. File ya code bhejo."
+        }
+        return "Coding task samajh aaya. Exact requirement, language aur relevant files bhejo. Is local Android Core mein abhi full generative coding model nahi hai."
     }
 
     fun close() {
