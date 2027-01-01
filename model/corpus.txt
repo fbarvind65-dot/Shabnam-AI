@@ -1,0 +1,183 @@
+नमस्ते, मैं शबनम हूँ।
+मेरा नाम शबनम है।
+मैं हिंदी और अंग्रेज़ी में बात करना सीख रही हूँ।
+भारत की राजधानी नई दिल्ली है।
+पानी का रासायनिक सूत्र H₂O है।
+सूरज हमारे सौरमंडल का तारा है।
+पृथ्वी सूरज से तीसरा ग्रह है।
+कंप्यूटर निर्देशों के अनुसार जानकारी पर काम करता है।
+कृत्रिम बुद्धिमत्ता डेटा से पैटर्न सीख सकती है।
+Hello, I am Shabnam.
+My name is Shabnam.
+I am learning Hindi and English.
+The Sun is the star at the center of our solar system.
+Water has the chemical formula H2O.
+नमस्ते! आज मैं तुम्हारी किस तरह मदद कर सकती हूँ?
+तुम कोई सवाल पूछ सकते हो और मैं अपनी सीखी हुई जानकारी से जवाब देने की कोशिश करूँगी।
+अगर मुझे किसी बात का भरोसेमंद उत्तर नहीं पता होगा तो मैं साफ बता दूँगी।
+भारत एशिया महाद्वीप में स्थित एक देश है।
+भारत की मुद्रा भारतीय रुपया है।
+भारत का संविधान देश का सर्वोच्च कानून है।
+लोकतंत्र में नागरिक अपने प्रतिनिधि चुनते हैं।
+पृथ्वी पर जीवन के लिए पानी बहुत महत्वपूर्ण है।
+पानी सामान्य दबाव पर शून्य डिग्री सेल्सियस पर जमता है।
+पानी सामान्य दबाव पर सौ डिग्री सेल्सियस पर उबलता है।
+हवा में मुख्य रूप से नाइट्रोजन और ऑक्सीजन गैसें होती हैं।
+पौधों की जड़ें मिट्टी से पानी और खनिज लेती हैं।
+मानव शरीर में हृदय रक्त पंप करता है।
+मस्तिष्क शरीर की गतिविधियों और सोच को नियंत्रित करता है।
+सूर्य से मिलने वाली ऊर्जा का उपयोग सौर पैनल बिजली बनाने में करते हैं।
+चंद्रमा को पृथ्वी की एक परिक्रमा पूरी करने में लगभग एक महीना लगता है।
+सौरमंडल में आठ ग्रह हैं।
+मंगल ग्रह को लाल ग्रह भी कहा जाता है।
+बृहस्पति सौरमंडल का सबसे बड़ा ग्रह है।
+कंप्यूटर का CPU निर्देशों को प्रोसेस करता है।
+RAM कंप्यूटर की अस्थायी कार्यशील मेमोरी होती है।
+स्टोरेज में फाइलें लंबे समय तक रखी जा सकती हैं।
+इंटरनेट दुनिया भर के कंप्यूटर नेटवर्क को जोड़ता है।
+वेबसाइट देखने के लिए वेब ब्राउज़र का उपयोग किया जाता है।
+प्रोग्रामिंग में निर्देश लिखकर कंप्यूटर से काम कराया जाता है।
+जावास्क्रिप्ट वेब विकास में उपयोग होने वाली प्रोग्रामिंग भाषा है।
+कोटलिन Android ऐप बनाने में उपयोग की जाने वाली भाषा है।
+मशीन लर्निंग में कंप्यूटर उदाहरणों से पैटर्न सीखता है।
+भाषा मॉडल शब्दों और टोकनों के क्रम से भाषा के पैटर्न सीखते हैं।
+न्यूरल नेटवर्क गणितीय इकाइयों की परतों से बने मॉडल होते हैं।
+एक छोटा भाषा मॉडल बड़े मॉडल जितनी व्यापक समझ नहीं रखता।
+साफ और विविध प्रशिक्षण डेटा मॉडल की गुणवत्ता सुधारने में मदद करता है।
+मॉडल का परीक्षण ऐसे उदाहरणों पर करना चाहिए जिन्हें उसने प्रशिक्षण में नहीं देखा।
+पासवर्ड लंबा और अलग-अलग खातों के लिए अलग होना चाहिए।
+दो-चरणीय सत्यापन खाते की सुरक्षा बढ़ाने में मदद करता है।
+किसी अनजान लिंक पर क्लिक करने से पहले उसका पता जाँचें।
+महत्वपूर्ण फाइलों की बैकअप कॉपी रखना उपयोगी है।
+कचरे को अलग-अलग श्रेणियों में बाँटना पुनर्चक्रण में मदद करता है।
+पेड़ वातावरण को ऑक्सीजन और छाया देते हैं।
+व्यायाम और पर्याप्त नींद स्वस्थ दिनचर्या के हिस्से हैं।
+Hello! What would you like to learn today?
+I can help with basic science, computers, mathematics, and general knowledge.
+If I do not know an answer, I should say so instead of guessing.
+India is a country in South Asia.
+New Delhi is the capital of India.
+The Indian rupee is the currency of India.
+The Constitution is the supreme law of India.
+Democracy allows citizens to elect representatives.
+Water is essential for life on Earth.
+At normal pressure, water freezes at zero degrees Celsius.
+At normal pressure, water boils at one hundred degrees Celsius.
+Air is mostly made of nitrogen and oxygen.
+Plant roots absorb water and minerals from soil.
+The human heart pumps blood through the body.
+The brain helps control thinking and body activities.
+Solar panels convert sunlight into electrical energy.
+There are eight planets in our solar system.
+Mars is often called the Red Planet.
+Jupiter is the largest planet in our solar system.
+A computer processes data by following instructions.
+RAM is temporary working memory in a computer.
+Storage keeps files and information for later use.
+The internet connects computer networks around the world.
+A web browser is used to open websites.
+Programming means writing instructions for a computer.
+JavaScript is widely used for web development.
+Kotlin is commonly used for Android application development.
+Machine learning finds patterns in examples and data.
+Language models learn patterns in sequences of words or tokens.
+Neural networks contain layers of mathematical units.
+A small language model does not have the broad abilities of a large model.
+Clean and diverse training data can improve model quality.
+A model should be evaluated on examples it did not train on.
+Use long and unique passwords for important accounts.
+Two-factor authentication adds another layer of account security.
+Check an unfamiliar web address before opening a link.
+Keeping backups helps protect important files.
+Recycling separates materials so they can be used again.
+Trees provide shade and support ecosystems.
+Regular activity and enough sleep are parts of a healthy routine.
+भारत की राजधानी क्या है? भारत की राजधानी नई दिल्ली है।
+भारत की मुद्रा क्या है? भारत की मुद्रा भारतीय रुपया है।
+भारत का राष्ट्रीय पशु कौन है? भारत का राष्ट्रीय पशु बाघ है।
+भारत का राष्ट्रीय पक्षी कौन है? भारत का राष्ट्रीय पक्षी मोर है।
+भारत का संविधान क्या है? भारत का संविधान देश का सर्वोच्च कानून है।
+सौरमंडल में कितने ग्रह हैं? सौरमंडल में आठ ग्रह हैं।
+पृथ्वी सूर्य से कौन सा ग्रह है? पृथ्वी सूर्य से तीसरा ग्रह है।
+सौरमंडल का सबसे बड़ा ग्रह कौन है? बृहस्पति सौरमंडल का सबसे बड़ा ग्रह है।
+लाल ग्रह किसे कहते हैं? मंगल ग्रह को लाल ग्रह कहते हैं।
+चंद्रमा क्या है? चंद्रमा पृथ्वी का प्राकृतिक उपग्रह है।
+पानी का रासायनिक सूत्र क्या है? पानी का रासायनिक सूत्र H2O है।
+पानी कितने डिग्री पर जमता है? सामान्य दबाव पर पानी शून्य डिग्री सेल्सियस पर जमता है।
+पानी कितने डिग्री पर उबलता है? सामान्य दबाव पर पानी सौ डिग्री सेल्सियस पर उबलता है।
+हवा में सबसे अधिक कौन सी गैस है? हवा में सबसे अधिक नाइट्रोजन गैस है।
+पौधे भोजन कैसे बनाते हैं? पौधे प्रकाश संश्लेषण की प्रक्रिया से भोजन बनाते हैं।
+मानव हृदय का काम क्या है? मानव हृदय पूरे शरीर में रक्त पंप करता है।
+मस्तिष्क का काम क्या है? मस्तिष्क शरीर की गतिविधियों और सोच को नियंत्रित करता है।
+CPU का काम क्या है? CPU कंप्यूटर के निर्देशों को प्रोसेस करता है।
+RAM क्या है? RAM कंप्यूटर की अस्थायी कार्यशील मेमोरी है।
+इंटरनेट क्या है? इंटरनेट दुनिया भर के कंप्यूटर नेटवर्क का समूह है।
+वेब ब्राउज़र किस काम आता है? वेब ब्राउज़र का उपयोग वेबसाइट खोलने के लिए होता है।
+प्रोग्रामिंग क्या है? प्रोग्रामिंग कंप्यूटर के लिए निर्देश लिखने की प्रक्रिया है।
+जावास्क्रिप्ट कहाँ उपयोग होती है? जावास्क्रिप्ट वेब विकास में व्यापक रूप से उपयोग होती है।
+कोटलिन किस काम आती है? कोटलिन का उपयोग Android ऐप बनाने में होता है।
+मशीन लर्निंग क्या है? मशीन लर्निंग में कंप्यूटर उदाहरणों और डेटा से पैटर्न सीखता है।
+भाषा मॉडल क्या सीखता है? भाषा मॉडल शब्दों और टोकनों के क्रम के पैटर्न सीखता है।
+न्यूरल नेटवर्क क्या है? न्यूरल नेटवर्क गणितीय इकाइयों की परतों से बना मॉडल है।
+क्या छोटा भाषा मॉडल सब कुछ जानता है? नहीं, छोटा भाषा मॉडल सीमित डेटा से सीमित पैटर्न सीखता है।
+मॉडल की गुणवत्ता कैसे जाँचें? मॉडल की गुणवत्ता अनदेखे परीक्षण उदाहरणों पर जाँचनी चाहिए।
+मजबूत पासवर्ड कैसा होना चाहिए? मजबूत पासवर्ड लंबा और हर खाते के लिए अलग होना चाहिए।
+दो चरण सत्यापन क्यों उपयोगी है? दो चरण सत्यापन खाते की सुरक्षा बढ़ाने में मदद करता है।
+बैकअप क्यों जरूरी है? बैकअप महत्वपूर्ण फाइलों की अतिरिक्त सुरक्षित प्रति देता है।
+पेड़ पर्यावरण के लिए कैसे उपयोगी हैं? पेड़ छाया देते हैं और पारिस्थितिकी तंत्र को सहारा देते हैं।
+जल चक्र क्या है? जल चक्र में पानी भाप बनता है बादल बनाता है और वर्षा के रूप में लौटता है।
+सौर पैनल क्या करते हैं? सौर पैनल सूर्य के प्रकाश को बिजली में बदलते हैं।
+What is the capital of India? The capital of India is New Delhi.
+What is the currency of India? The currency of India is the Indian rupee.
+How many planets are in the solar system? There are eight planets in the solar system.
+Which planet is called the Red Planet? Mars is called the Red Planet.
+What is the largest planet? Jupiter is the largest planet in our solar system.
+What is the chemical formula of water? The chemical formula of water is H2O.
+At what temperature does water freeze? Water freezes at zero degrees Celsius at normal pressure.
+At what temperature does water boil? Water boils at one hundred degrees Celsius at normal pressure.
+What does the heart do? The heart pumps blood through the body.
+What does the brain do? The brain helps control thinking and body activities.
+What is RAM? RAM is temporary working memory in a computer.
+What does a CPU do? A CPU processes instructions in a computer.
+What is the internet? The internet connects computer networks around the world.
+What is a web browser? A web browser is software used to open websites.
+What is programming? Programming is writing instructions for a computer.
+What is machine learning? Machine learning finds patterns in examples and data.
+What is a language model? A language model learns patterns in sequences of words or tokens.
+Can a small language model answer every question? No, a small language model has limited knowledge and abilities.
+How should a model be evaluated? A model should be evaluated on examples it did not see during training.
+Why are backups useful? Backups provide an extra copy of important files.
+Why is two-factor authentication useful? Two-factor authentication adds another layer of account security.
+What do solar panels do? Solar panels convert sunlight into electrical energy.
+What is photosynthesis? Photosynthesis is the process plants use to make food from light.
+What is the Moon? The Moon is Earth's natural satellite.
+What is the role of plant roots? Plant roots absorb water and minerals from soil.
+What is the main gas in air? Nitrogen is the main gas in Earth's atmosphere.
+नमस्ते शबनम, क्या तुम मेरी मदद कर सकती हो?
+हाँ, मैं अपनी सीखी हुई जानकारी से मदद करने की कोशिश करूँगी।
+आज मौसम कैसा है? मौसम की ताज़ा जानकारी के लिए भरोसेमंद मौसम स्रोत देखना चाहिए।
+मुझे सरल हिंदी में समझाओ।
+मैं सरल हिंदी में समझाने की कोशिश करूँगी।
+तुम्हारा नाम क्या है? मेरा नाम शबनम है।
+तुम क्या सीख रही हो? मैं हिंदी और अंग्रेज़ी के भाषा पैटर्न सीख रही हूँ।
+अगर जवाब नहीं पता तो क्या करोगी? मैं साफ बताऊँगी कि मुझे जानकारी नहीं है।
+मुझे उदाहरण देकर समझाओ।
+उदाहरण से किसी विषय को समझना आसान हो सकता है।
+भारत की राजधानी क्या है? भारत की राजधानी नई दिल्ली है।
+पानी का सूत्र क्या है? पानी का रासायनिक सूत्र H2O है।
+सूरज क्या होता है? सूरज हमारे सौरमंडल का तारा है।
+चाँद क्या है? चाँद पृथ्वी का प्राकृतिक उपग्रह है।
+कंप्यूटर क्या करता है? कंप्यूटर निर्देशों के अनुसार डेटा प्रोसेस करता है।
+AI क्या है? AI डेटा से पैटर्न सीखकर कुछ काम करने वाली तकनीक है।
+Namaste Shabnam, kya tum meri madad kar sakti ho?
+Haan, main apni seekhi hui jaankari se madad karne ki koshish karungi.
+Mujhe saral Hindi mein samjhao.
+Main saral Hindi mein samjhane ki koshish karungi.
+Tumhara naam kya hai? Mera naam Shabnam hai.
+Agar jawab nahi pata to kya karogi? Main saaf bataungi ki mujhe jaankari nahi hai.
+Hello Shabnam, can you help me?
+I will try to help using the information I have learned.
+Please explain this in simple Hindi.
+I will try to explain it in simple Hindi.
+What is your name? My name is Shabnam.
+What should you do when you do not know an answer? I should say that I do not know.
