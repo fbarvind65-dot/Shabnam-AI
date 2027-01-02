@@ -21,7 +21,7 @@ module.exports = async function handler(req, res) {
   }
 
   const installationId = String((req.body && req.body.installationId) || "").trim();
-  if (!/^\\d{1,20}$/.test(installationId)) {
+  if (!/^\d{1,20}$/.test(installationId)) {
     return res.status(400).json({ error: "Valid GitHub installation ID required." });
   }
 
