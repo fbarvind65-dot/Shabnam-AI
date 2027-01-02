@@ -2,7 +2,7 @@ const { verifyOwnerRequest, getAdminServices } = require("../../../lib/firebase-
 const { appConfig, installationToken } = require("../../../lib/github-app");
 
 function safeRepo(value) {
-  return typeof value === "string" && /^[A-Za-z0-9_.-]{1,100}\\/[A-Za-z0-9_.-]{1,100}$/.test(value);
+  return typeof value === "string" && /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/.test(value);
 }
 async function github(path, token) {
   const response = await fetch("https://api.github.com" + path, {
