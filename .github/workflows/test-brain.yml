@@ -7,10 +7,10 @@ on:
       - main
     paths:
       - "api/brain.js"
-      - "api/brain.test.js"
+      - "tests/brain.test.js"
       - "api/chat.js"
       - "api/owner.js"
-      - "api/owner.test.js"
+      - "tests/owner.test.js"
       - "lib/**"
       - "app.js"
       - ".github/workflows/test-brain.yml"
@@ -20,7 +20,7 @@ on:
       - fix/offline-brain-runtime
     paths:
       - "api/brain.js"
-      - "api/brain.test.js"
+      - "tests/brain.test.js"
       - "api/chat.js"
       - ".github/workflows/test-brain.yml"
 
@@ -41,4 +41,4 @@ jobs:
           node --check lib/firebase-admin.js
           node --input-type=module --check < app.js
       - name: Run Brain and Owner tests
-        run: node --test api/brain.test.js api/owner.test.js
+        run: node --test tests/brain.test.js tests/owner.test.js
