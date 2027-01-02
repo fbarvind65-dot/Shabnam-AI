@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18"><title>Shabnam · GitHub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#eef4ff;font:15px system-ui,sans-serif;padding:20px}main{max-width:760px;margin:auto}a{color:#7de4df}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px}p{color:#aab8ce}button,select{background:#17253a;color:#eef4ff;border:1px solid #344963;border-radius:10px;padding:11px;margin:5px 5px 5px 0}button:disabled{opacity:.5}.panel{background:#101c2d;border:1px solid #263b55;border-radius:14px;padding:14px;margin:14px 0}.item{padding:12px 0;border-bottom:1px solid #263b55}.item:last-child{border:0}.item strong{display:block}.muted{font-size:12px;color:#aab8ce}.status{color:#7de4df;min-height:24px}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>Shabnam · GitHub</h1><p>Owner-only repository dashboard</p></div><a href="/">← Shabnam</a></div>
+<div class="panel"><div id="status" class="status">Owner login check ho raha hai…</div><button id="reload">Repositories refresh</button><select id="repo"><option value="">Repository select karo</option></select><button id="issues">Open Issues</button><button id="pulls">Open Pull Requests</button></div>
+<section class="panel"><h2 id="heading">Repositories</h2><div id="results">Loading…</div></section>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyAsHCBK2HaJ3FmuuHDSmBrs84CUaI34lrY",authDomain:"shabnam-ai.firebaseapp.com",projectId:"shabnam-ai",storageBucket:"shabnam-ai.firebasestorage.app",messagingSenderId:"720915081319",appId:"1:720915081319:web:8fd15cd65346c40477ccc2"});
+const auth=getAuth(app),status=document.getElementById("status"),results=document.getElementById("results"),repoSelect=document.getElementById("repo"),heading=document.getElementById("heading");
+let user=null;
+function show(items,view){heading.textContent=view;results.replaceChildren();if(!items.length){results.textContent="Koi result nahi mila.";return;}for(const item of items){const div=document.createElement("div");div.className="item";const title=document.createElement("strong");title.textContent=view==="Repositories"?item.full_name:"#"+item.number+" · "+item.title;const meta=document.createElement("div");meta.className="muted";meta.textContent=view==="Repositories"?(item.private?"Private":"Public")+" · "+item.default_branch:(item.user||"")+" · "+new Date(item.updated_at).toLocaleString();const link=document.createElement("a");link.href=item.html_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="GitHub par kholo";div.append(title,meta,link);results.append(div);}}
+async function load(view="repositories"){if(!user)return;status.textContent="GitHub se data load ho raha hai…";results.textContent="Loading…";try{const params=new URLSearchParams({view});if(view!=="repositories"){if(!repoSelect.value)throw new Error("Pehle repository select karo.");params.set("repo",repoSelect.value);}const token=await user.getIdToken();const response=await fetch("/api/plugins/github/data?"+params,{headers:{Authorization:"Bearer "+token},cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"GitHub data load nahi hua.");show(data.data,view==="repositories"?"Repositories":view==="issues"?"Open Issues":"Open Pull Requests");status.textContent="Connected · "+(data.scopes||[]).join(", ");if(view==="repositories"){const previous=repoSelect.value;repoSelect.replaceChildren(new Option("Repository select karo",""));for(const item of data.data)repoSelect.add(new Option(item.full_name,item.full_name));if(previous)repoSelect.value=previous;}}catch(error){status.textContent=error.message;results.textContent="";}}
+document.getElementById("reload").addEventListener("click",()=>load("repositories"));
+document.getElementById("issues").addEventListener("click",()=>load("issues"));
+document.getElementById("pulls").addEventListener("click",()=>load("pulls"));
+onAuthStateChanged(auth,async current=>{user=current;if(!current){status.textContent="Shabnam Owner login zaroori hai. Main page par login karo.";results.textContent="";return;}await load("repositories");});
+</script></body></html>
