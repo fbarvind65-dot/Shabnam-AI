@@ -1,26 +1,37 @@
-# GitHub Plugin OAuth setup
+# Shabnam GitHub integration
 
-The owner-only GitHub integration requests `repo read:user user:email`. This enables Shabnam's private GitHub dashboard to list repositories, open issues, and pull requests. The classic `repo` scope is broad and includes repository write permission at the OAuth-token level; the current Shabnam dashboard only reads repository data and does not expose write actions.
+## Current status
 
-## Vercel environment variables
+The existing GitHub OAuth App connection is identity/public-data only. It does not grant private repository access. Do not add the classic OAuth `repo` scope for this read-only dashboard: GitHub documents that this scope includes repository write capabilities.
 
-Configure these in the Vercel project serving the Shabnam API routes:
+## Read-only private repository access (GitHub App)
 
-- `GITHUB_CLIENT_ID`: OAuth App client ID.
-- `GITHUB_CLIENT_SECRET`: OAuth App client secret.
-- `GITHUB_REDIRECT_URI`: exact HTTPS callback URL, `https://YOUR-VERCEL-DOMAIN/api/plugins/github/callback`.
-- `SHABNAM_PLUGIN_STATE_SECRET`: random secret with at least 32 characters.
-- `SHABNAM_PLUGIN_ENCRYPTION_KEY`: 32 random bytes encoded as 64 hexadecimal characters.
+A GitHub App must be created and installed by the account owner before private access can be enabled. The current repository does not contain a GitHub App ID, app slug, private key, or installation ID configuration, so private access cannot be activated from code alone.
 
-Keep the client secret private. After deployment, reconnect GitHub and approve the additional repository permission. Existing identity-only tokens do not gain repository access until the owner authorizes again.
+Configure the GitHub App with the minimum repository permissions:
+- Metadata: Read-only (required)
+- Contents: Read-only (only if Shabnam needs to inspect source files)
+- Issues: Read-only
+- Pull requests: Read-only
 
-## Features
+Install it only on the repositories Shabnam should be allowed to read. Do not grant write permissions.
 
-- Owner-only GitHub account connection.
-- Encrypted OAuth token storage in Firestore.
-- Owner-authenticated API for listing repositories, open issues, and open pull requests.
-- Private dashboard at `/github.html`.
+GitHub Apps use fine-grained permissions and installation tokens; an installation can be limited to selected repositories. See:
+- https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app
+- https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app
+- https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation
 
-## Security
+## Existing OAuth environment variables
 
-OAuth state is signed, expires after 10 minutes, and is bound to an HttpOnly SameSite cookie. Tokens are encrypted with AES-256-GCM at rest and are never returned to the browser. The API accepts only fixed views (repositories, issues, pulls), validates repository identifiers, and never accepts arbitrary GitHub API paths. All data endpoints require the verified Shabnam owner session.
+The existing OAuth connection still uses:
+- `GITHUB_CLIENT_ID`
+- `GITHUB_CLIENT_SECRET`
+- `GITHUB_REDIRECT_URI`
+- `SHABNAM_PLUGIN_STATE_SECRET`
+- `SHABNAM_PLUGIN_ENCRYPTION_KEY`
+
+Keep all secret values private. Do not replace or rotate the encryption key while encrypted integration tokens remain stored.
+
+## Pending implementation
+
+After the GitHub App has been created and installed, the backend still needs its App-authentication flow, secure private-key storage, installation selection, and short-lived installation-token handling. The dashboard intentionally does not offer a misleading "Enable private access" button until that flow exists and is tested.
