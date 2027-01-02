@@ -73,8 +73,8 @@ require.cache[firebaseAdminPath] = {
   }
 };
 
-const ownerHandler = require("./owner");
-const chatHandler = require("./chat");
+const ownerHandler = require("../api/owner");
+const chatHandler = require("../api/chat");
 
 function response() {
   return {

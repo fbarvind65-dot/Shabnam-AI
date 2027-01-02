@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { answer, arithmeticReply, retrieveMemory, knowledgeReply } = require("./brain");
+const { answer, arithmeticReply, retrieveMemory, knowledgeReply } = require("../api/brain");
 
 test("answers greetings in Hindi", () => {
   assert.match(answer("Namaste"), /Shabnam/);
@@ -118,5 +118,5 @@ test("does not guess when language matching is ambiguous or unrelated", () => {
 });
 
 test("normalizes punctuation, spacing and Unicode consistently", () => {
-  assert.equal(require("./brain").normalize("  HELLO!!!   Shabnam  "), "hello shabnam");
+  assert.equal(require("../api/brain").normalize("  HELLO!!!   Shabnam  "), "hello shabnam");
 });
