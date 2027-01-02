@@ -17,7 +17,7 @@ module.exports = async function handler(req, res) {
   const params = new URLSearchParams({
     client_id: process.env.GITHUB_CLIENT_ID,
     redirect_uri: process.env.GITHUB_REDIRECT_URI,
-    scope: "read:user user:email",
+    scope: "repo read:user user:email",
     state,
     allow_signup: "false"
   });
