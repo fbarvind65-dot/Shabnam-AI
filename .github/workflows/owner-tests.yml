@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: "22"
       - name: Run Owner security and API integration tests
-        run: node --test api/*.test.js
+        run: node --test tests/*.test.js
       - name: Smoke-test live Vercel Owner and Chat APIs
         env:
           SHABNAM_PRODUCTION_URL: https://shabnam-ai-gamma.vercel.app
